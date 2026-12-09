@@ -72,7 +72,7 @@
       <h2>Consola del Refugio</h2>
       <p style="color:#5C5C54;font-size:0.9rem;margin-bottom:18px;">Ingresa tu clave de administradora.</p>
       <form id="formLogin">
-        <div class="field"><label for="inpPass">Clave de acceso</label><input type="password" id="inpPass" required placeholder="••••••••"></div>
+        <div class="field"><label for="inpPass">Clave de acceso</label><div style="display:flex;gap:8px;"><input type="password" id="inpPass" required placeholder="••••••••" style="flex:1;"><button type="button" class="btn btn-outline" style="min-width:48px;padding:0;" onclick="togglePass('inpPass',this)" aria-label="Mostrar contraseña">👁️</button></div></div>
         <button type="submit" class="btn btn-primary" id="btnDoLogin">Entrar a mi consola</button>
       </form>
     </div>
@@ -123,6 +123,13 @@
       }
     }
 
+        function togglePass(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      btn.textContent = show ? "🙈" : "👁️";
+    }
     function showToast(msg, isOk = true) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -197,6 +204,36 @@
         </div>`;
     }
 
+        function buildVideoPickerHTML(currentUrl) {
+      return `
+        <div class="photo-picker-box">
+          <label style="display:block;font-size:0.85rem;font-weight:700;margin-bottom:8px;">Video de Presentación (Home)</label>
+          <input type="text" name="url_video_lanzamiento" id="hid_video" value="${esc(currentUrl || "")}" placeholder="Enlace o sube video desde tu celular" style="margin-bottom:8px;">
+          <input type="file" id="file_video" accept="video/mp4,video/quicktime,video/*" class="hidden" onchange="subirVideoDesdeFormulario(this)">
+          <button type="button" class="btn btn-outline" style="width:100%;min-height:42px;font-size:0.85rem;" id="btnUp_video" onclick="document.getElementById('file_video').click()">🎬 Elegir video de mi celular (máx 15 MB)</button>
+          <div id="stUp_video" style="font-size:0.78rem;color:#5C5C54;margin-top:6px;">Se sube a Drive y actualiza su URL automáticamente.</div>
+        </div>`;
+    }
+
+    async function subirVideoDesdeFormulario(inp) {
+      if (!inp.files || !inp.files[0]) return;
+      const f = inp.files[0];
+      const btn = document.getElementById("btnUp_video"), st = document.getElementById("stUp_video");
+      if (f.size > 16 * 1024 * 1024) { st.textContent = "El video supera 15 MB. Recórtalo un poco en tu celular."; st.style.color = "#B3261E"; return; }
+      btn.disabled = true; st.textContent = "Subiendo video a Google Drive (puede tardar 10-20 seg)...";
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const b64 = ev.target.result.split(",")[1];
+        const res = await callGAS({ action: "ADMIN_UPLOAD_MEDIA", media: { titulo: "Video_Home_VSR", mimeType: f.type || "video/mp4", base64Data: b64, registrarEnGaleria: false } });
+        btn.disabled = false;
+        if (res.ok && res.data && res.data.url) {
+          const vidUrl = res.data.url.replace("lh3.googleusercontent.com/d/", "drive.google.com/file/d/") + "/preview";
+          document.getElementById("hid_video").value = vidUrl;
+          st.textContent = "✓ Video cargado. Pulsa 'Guardar textos y fotos' para aplicarlo."; st.style.color = "#1E6B3A";
+        } else { st.textContent = res.mensaje_es || "No se pudo subir el video."; st.style.color = "#B3261E"; }
+      };
+      reader.readAsDataURL(f);
+    }
     function seleccionarFotoExistente(f, u, el) { document.getElementById("hid_" + f).value = u; const p = document.getElementById("prev_" + f); p.src = u; p.style.opacity = "1"; showToast("Foto seleccionada", true); }
     function quitarFotoFormulario(f) { document.getElementById("hid_" + f).value = ""; const p = document.getElementById("prev_" + f); p.src = ""; p.style.opacity = "0.25"; showToast("Foto quitada. Pulsa guardar.", true); }
 
@@ -310,11 +347,11 @@
       <div class="subtabs"><button class="subtab ${sub==='config'?'active':''}" onclick="subTabState.ajustes='config';renderTab()">Portada, Textos y Clave</button><button class="subtab ${sub==='leads'?'active':''}" onclick="subTabState.ajustes='leads';renderTab()">Leads (${leads.length})</button></div>`;
       if (sub === "config") {
         const map = {}; (dbCache.CONFIG||[]).forEach(r => map[String(r.Clave).trim()] = r.Valor);
-        h += `<form id="frmPass" class="card" style="border:2px solid var(--vsr-bosque);"><h3 style="font-family:var(--font-serif);color:var(--vsr-bosque);margin-bottom:8px;">Cambiar mi clave de acceso</h3><div class="field"><label>Nueva contraseña (mínimo 6 caracteres)</label><input type="password" id="inpNewPass" minlength="6" required placeholder="Escribe tu nueva clave"></div><button type="submit" class="btn btn-primary">Actualizar contraseña</button></form>`;
+        h += `<form id="frmPass" class="card" style="border:2px solid var(--vsr-bosque);"><h3 style="font-family:var(--font-serif);color:var(--vsr-bosque);margin-bottom:8px;">Cambiar mi clave de acceso</h3><div class="field"><label>Nueva contraseña (mínimo 6 caracteres)</label><div style="display:flex;gap:8px;"><input type="password" id="inpNewPass" minlength="6" required placeholder="Escribe tu nueva clave" style="flex:1;"><button type="button" class="btn btn-outline" style="min-width:48px;padding:0;" onclick="togglePass('inpNewPass',this)" aria-label="Mostrar nueva contraseña">👁️</button></div></div><button type="submit" class="btn btn-primary">Actualizar contraseña</button></form>`;
         h += `<form id="frmCfg" class="card">`;
         h += buildPhotoPickerHTML("url_foto_portada", map.url_foto_portada||"", "Portada Villa San Rafael", "Foto grande de Portada (16:9)", "hero");
-        h += buildPhotoPickerHTML("url_foto_fisio", map.url_foto_fisio||"", "Fisioterapia Villa San Rafael", "Foto sección Fisioterapia (4:3)", "card");
-        (dbCache.CONFIG||[]).forEach(r => { const k = String(r.Clave||"").trim(); if (k!=="url_foto_portada" && k!=="url_foto_fisio") h += `<div class="field"><label>${esc(k)}</label><input name="${esc(k)}" value="${esc(r.Valor)}"></div>`; });
+        h += buildPhotoPickerHTML("url_foto_fisio", map.url_foto_fisio||"", "Fisioterapia Villa San Rafael", "Foto sección Fisioterapia (4:3)", "card"); html += buildVideoPickerHTML(map.url_video_lanzamiento||"");
+        (dbCache.CONFIG||[]).forEach(r => { const k = String(r.Clave||"").trim(); if (k!=="url_foto_portada" && k!=="url_foto_fisio" && k!=="url_video_lanzamiento") h += `<div class="field"><label>${esc(k)}</label><input name="${esc(k)}" value="${esc(r.Valor)}"></div>`; });
         h += `<button type="submit" class="btn btn-primary">Guardar textos y fotos</button></form>`;
         c.innerHTML = h;
         document.getElementById("frmPass").addEventListener("submit", async e => { e.preventDefault(); const res = await callGAS({ action: "ADMIN_CHANGE_PASSWORD", newPassword: document.getElementById("inpNewPass").value.trim() }); showToast(res.mensaje_es, res.ok); if (res.ok) e.target.reset(); });
@@ -334,3 +371,4 @@
   </script>
 </body>
 </html>
+
