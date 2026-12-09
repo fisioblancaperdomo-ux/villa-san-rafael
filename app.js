@@ -342,7 +342,7 @@ function renderFisio() {
     const wa = buildWaUrl(`Hola Blanca, me interesa el plan de fisioterapia: ${p.Nombre_Plan}`);
     return `
       <article class="card">
-        <img class="card-img" src="assets/Imagenes/fisioterapia.jpg" alt="${esc(p.Nombre_Plan)}" loading="lazy">
+        const imgFisio = resolverImagen(siteData.config && siteData.config.url_foto_fisio, "assets/Imagenes/fisioterapia.jpg");
         <div class="card-body">
           <div class="card-kicker">${esc(p.Modalidad)} · ${esc(p.Total_Sesiones)} sesiones</div>
           <h3 class="card-title">${esc(p.Nombre_Plan)}</h3>
