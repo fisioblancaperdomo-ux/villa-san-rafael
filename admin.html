@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Consola Villa San Rafael · BlaCes Project Technologies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --vsr-bosque: #344D3C;
+      --vsr-bosque-dark: #233529;
+      --vsr-terracota: #A65A36;
+      --vsr-terracota-texto: #9A4F2E;
+      --vsr-marfil: #F7F3E9;
+      --vsr-surface: #FFFFFF;
+      --vsr-tinta: #23231C;
+      --vsr-tinta-suave: #5C5C54;
+      --vsr-borde: #DDD7C9;
+      --vsr-whatsapp: #0B7A3B;
+      --vsr-ok-bg: #E6F3EA;
+      --vsr-ok-txt: #1E6B3A;
+      --vsr-err-bg: #FDECEA;
+      --vsr-err-txt: #B3261E;
+      --vsr-focus: #1F5C8B;
+      --font-serif: "Cormorant Garamond", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, sans-serif;
+    }
+    .factory-zone {
+      --factory-sello: #595959;
+      --factory-fondo: #F2F2F2;
+      --factory-borde: #D9D9D9;
+      --factory-acento: #1E3A5F;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--vsr-marfil);
+      color: var(--vsr-tinta);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--vsr-focus);
+      outline-offset: 2px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--vsr-bosque); color: #fff;
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .topbar h1 { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 700; }
+    .topbar-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-icon {
+      min-height: 44px; min-width: 44px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1);
+      color: #fff; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0 10px;
+    }
+    .container { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .login-card {
+      max-width: 400px; margin: 48px auto; background: var(--vsr-surface);
+      border: 1px solid var(--vsr-borde); border-radius: 16px; padding: 28px 22px;
+      box-shadow: 0 8px 24px rgba(35,35,28,0.06); text-align: center;
+    }
+    .login-card h2 { font-family: var(--font-serif); font-size: 1.8rem; color: var(--vsr-bosque); margin-bottom: 6px; }
+    .login-card p { color: var(--vsr-tinta-suave); font-size: 0.92rem; margin-bottom: 20px; }
+    .field { margin-bottom: 14px; text-align: left; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: var(--vsr-tinta); }
+    .field input, .field select, .field textarea {
+      width: 100%; min-height: 44px; padding: 10px 12px;
+      border: 1.5px solid #7A7A6E; border-radius: 10px;
+      font-family: var(--font-sans); font-size: 0.95rem; background: #fff; color: var(--vsr-tinta);
+    }
+    .field textarea { min-height: 80px; resize: vertical; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .photo-picker-box {
+      border: 1.5px dashed #7A7A6E; border-radius: 12px; padding: 12px;
+      background: #FAF8F4; margin-bottom: 14px;
+    }
+    .photo-preview-row { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+    .photo-preview-img {
+      width: 72px; height: 72px; border-radius: 10px; object-fit: cover;
+      background: #EAE5D9; border: 1px solid var(--vsr-borde); flex-shrink: 0;
+    }
+    .mini-gal-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding-top: 8px; margin-top: 8px;
+      border-top: 1px solid var(--vsr-borde);
+    }
+    .mini-gal-thumb {
+      width: 48px; height: 48px; border-radius: 8px; object-fit: cover; cursor: pointer;
+      border: 2px solid transparent; flex-shrink: 0;
+    }
+    .mini-gal-thumb.selected { border-color: var(--vsr-bosque); }
+    .btn {
+      min-height: 46px; padding: 10px 18px; border-radius: 12px; border: none;
+      font-family: var(--font-sans); font-weight: 700; font-size: 0.95rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary { background: var(--vsr-bosque); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--vsr-bosque-dark); }
+    .btn-secondary { background: var(--vsr-terracota); color: #fff; }
+    .btn-outline { background: #fff; color: var(--vsr-bosque); border: 1.5px solid var(--vsr-bosque); }
+    .btn-wa { background: var(--vsr-whatsapp); color: #fff; text-decoration: none; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+    .section-header h2 { font-family: var(--font-serif); font-size: 1.6rem; color: var(--vsr-bosque); }
+    .card {
+      background: var(--vsr-surface); border: 1px solid var(--vsr-borde);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .card-top { display: flex; gap: 12px; align-items: flex-start; }
+    .thumb {
+      width: 68px; height: 68px; border-radius: 10px; object-fit: cover;
+      background: #EAE5D9; flex-shrink: 0; border: 1px solid var(--vsr-borde);
+    }
+    .card-info { flex: 1; min-width: 0; }
+    .card-title { font-weight: 700; font-size: 1rem; color: var(--vsr-tinta); margin-bottom: 3px; }
+    .card-meta { font-size: 0.84rem; color: var(--vsr-terracota-texto); font-weight: 600; }
+    .card-desc { font-size: 0.85rem; color: var(--vsr-tinta-suave); margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
+    .badge-ok { background: var(--vsr-ok-bg); color: var(--vsr-ok-txt); }
+    .badge-off { background: #EFECE6; color: #5C5C54; }
+    .card-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .card-actions .btn { min-height: 40px; padding: 6px 12px; font-size: 0.85rem; flex: 1; }
+    .subtabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; }
+    .subtab {
+      min-height: 40px; padding: 6px 14px; border-radius: 99px; border: 1.5px solid var(--vsr-borde);
+      background: #fff; color: var(--vsr-tinta-suave); font-weight: 600; font-size: 0.85rem; cursor: pointer; white-space: nowrap;
+    }
+    .subtab.active { background: var(--vsr-bosque); color: #fff; border-color: var(--vsr-bosque); }
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px; }
+    .media-item { background: #fff; border: 1px solid var(--vsr-borde); border-radius: 12px; overflow: hidden; }
+    .media-item img { width: 100%; height: 115px; object-fit: cover; display: block; background: #EAE5D9; }
+    .media-item-body { padding: 8px; }
+    .media-item-title { font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: #fff; border-top: 1px solid var(--vsr-borde);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 4px; box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+    .nav-btn {
+      min-height: 54px; border: none; background: transparent; color: var(--vsr-tinta-suave);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 600; gap: 3px; cursor: pointer; border-radius: 8px;
+    }
+    .nav-btn span.ico { font-size: 1.15rem; }
+    .nav-btn.active { color: var(--vsr-bosque); background: #EDF3EF; font-weight: 700; }
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 60;
+      padding: 12px 18px; border-radius: 12px; font-weight: 600; font-size: 0.9rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15); max-width: 92vw; display: none;
+    }
+    .toast.ok { background: var(--vsr-ok-bg); color: var(--vsr-ok-txt); border: 1px solid #9BD1AE; display: block; }
+    .toast.err { background: var(--vsr-err-bg); color: var(--vsr-err-txt); border: 1px solid #F1B0AA; display: block; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(20,24,20,0.55); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+      border-radius: 18px 18px 0 0; padding: 20px; box-shadow: 0 -4px 24px rgba(0,0,0,0.2);
+    }
+    @media (min-width: 640px) { .modal-box { border-radius: 18px; } }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--vsr-borde); padding-bottom: 10px; }
+    .modal-head h3 { font-family: var(--font-serif); font-size: 1.45rem; color: var(--vsr-bosque); }
+    .factory-footer {
+      background: var(--factory-fondo); border-top: 1px solid var(--factory-borde);
+      color: var(--factory-sello); font-size: 12px; text-align: center;
+      padding: 12px 16px; margin-top: 28px; border-radius: 10px;
+    }
+    .factory-footer button {
+      background: none; border: none; color: var(--factory-acento);
+      font-weight: 700; font-size: 12px; cursor: pointer; text-decoration: underline;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <h1>Villa San Rafael</h1>
+    <div class="topbar-actions">
+      <button type="button" class="btn-icon" id="btnLang" aria-label="Idioma">ES · EN</button>
+      <button type="button" class="btn-icon" id="btnHelp" aria-label="Ayuda Express">?</button>
+      <button type="button" class="btn-icon hidden" id="btnLogout" title="Cerrar sesión">Salir</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main id="viewLogin" class="container">
+    <div class="login-card">
+      <h2 data-i18n="login_title">Consola del Refugio</h2>
+      <p data-i18n="login_sub">Ingresa tu clave de administradora para gestionar experiencias, servicios y fotos.</p>
+      <form id="formLogin">
+        <div class="field">
+          <label for="inpPass" data-i18n="login_pass">Clave de acceso</label>
+          <input type="password" id="inpPass" required autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary" id="btnDoLogin" data-i18n="login_btn">Entrar a mi consola</button>
+      </form>
+    </div>
+  </main>
+
+  <main id="viewApp" class="container hidden">
+    <div id="tabContent"></div>
+    <footer class="factory-footer factory-zone">
+      Arquitectura y Consola Autónoma <strong>by BlaCes Project Technologies</strong> ·
+      <button type="button" id="btnAboutFactory">Acerca de</button>
+    </footer>
+  </main>
+
+  <nav id="bottomNav" class="bottom-nav hidden" aria-label="Secciones de administración">
+    <button type="button" class="nav-btn active" data-tab="retiros"><span class="ico">🌿</span><span data-i18n="nav_retiros">Retiros</span></button>
+    <button type="button" class="nav-btn" data-tab="fisio"><span class="ico">💆‍♀️</span><span data-i18n="nav_fisio">Fisio</span></button>
+    <button type="button" class="nav-btn" data-tab="productos"><span class="ico">🍯</span><span data-i18n="nav_prod">Productos</span></button>
+    <button type="button" class="nav-btn" data-tab="fotos"><span class="ico">📸</span><span data-i18n="nav_fotos">Fotos</span></button>
+    <button type="button" class="nav-btn" data-tab="ajustes"><span class="ico">⚙️</span><span data-i18n="nav_ajustes">Ajustes</span></button>
+  </nav>
+
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle">Título</h3>
+        <button type="button" class="btn-icon" style="background:#eee;color:#222;" id="btnCloseModal" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwCuuCErgJuZnj5LPRI9TaJsESWqFCMrCb6SbZEB3um2oSJdKXgsDWz66QVt6E0McAAJg/exec";
+
+    let sessionToken = null;
+    let currentLang  = "es";
+    let currentTab   = "retiros";
+    let subTabState  = { fisio: "planes", ajustes: "config" };
+    let dbCache      = {};
+    let lastFocusEl  = null;
+
+    const I18N = {
+      es: {
+        login_title: "Consola del Refugio",
+        login_sub: "Ingresa tu clave de administradora para gestionar experiencias, servicios y fotos.",
+        login_pass: "Clave de acceso", login_btn: "Entrar a mi consola",
+        nav_retiros: "Retiros", nav_fisio: "Fisio", nav_prod: "Productos", nav_fotos: "Fotos", nav_ajustes: "Ajustes"
+      },
+      en: {
+        login_title: "Sanctuary Console",
+        login_sub: "Enter your administrator password to manage retreats, services, and photos.",
+        login_pass: "Admin password", login_btn: "Enter console",
+        nav_retiros: "Retreats", nav_fisio: "Physio", nav_prod: "Products", nav_fotos: "Photos", nav_ajustes: "Settings"
+      }
+    };
+
+    const AYUDA_EXPRESS = {
+      retiros: {
+        haces: "Creas o editas retiros y pasadías y subes su foto directamente desde tu celular.",
+        pasa: "Se actualiza al instante en el portal público y el Agente Concierge lo recomienda si hay cupos.",
+        sigue: "Usa '+ Nuevo' para abrir una jornada o 'Editar' para cambiar fechas, precio o foto."
+      },
+      fisio: {
+        haces: "Administras planes de fisioterapia y perfil de especialistas con foto directa.",
+        pasa: "Los filtros y tarifas del portal se actualizan automáticamente.",
+        sigue: "Revisa en 'Ajustes > Leads' las personas que solicitan valoración."
+      },
+      productos: {
+        haces: "Editas precios, presentaciones, disponibilidad y foto directa de tus productos naturales.",
+        pasa: "Si marcas 'Agotado', se oculta de la tienda sin borrar tu ficha histórica.",
+        sigue: "Toca 'Subir / Cambiar foto' dentro del producto y listo."
+      },
+      fotos: {
+        haces: "Subes o eliminas fotos generales del refugio desde la galería de tu celular.",
+        pasa: "Se comprimen automáticamente (menos de 500 KB) y quedan disponibles en el selector visual.",
+        sigue: "También puedes subir o quitar fotos directamente dentro de cada Retiro o Producto."
+      },
+      ajustes: {
+        haces: "Modificas portada, textos de bienvenida, WhatsApp, mapas, reseñas, tu clave de acceso y revisas prospectos.",
+        pasa: "Se actualiza CONFIG en la base de datos y refresca la portada del sitio.",
+        sigue: "Marca cada lead como 'Atendido' después de escribirle por WhatsApp."
+      }
+    };
+
+    async function callGAS(payload) {
+      payload.token = sessionToken;
+      payload.requestId = "REQ-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 18000);
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        const data = await res.json();
+        if (data && data.codigo === "AUTH_REQUIRED") cerrarSesionLocal();
+        return data;
+      } catch (err) {
+        clearTimeout(timer);
+        return {
+          ok: false,
+          codigo: "UNCONFIRMED",
+          mensaje_es: "RESULTADO NO CONFIRMADO: verifica tu conexión e intenta nuevamente.",
+          mensaje_en: "RESULT UNCONFIRMED: check your connection and try again."
+        };
+      }
+    }
+
+    function showToast(msg, isOk = true) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast " + (isOk ? "ok" : "err");
+      setTimeout(() => { el.className = "toast"; }, 4200);
+    }
+
+    document.getElementById("formLogin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnDoLogin");
+      const pass = document.getElementById("inpPass").value;
+      btn.disabled = true;
+      try {
+        const res = await callGAS({ action: "LOGIN_ADMIN", password: pass });
+        if (res.ok && res.data && res.data.token) {
+          sessionToken = res.data.token;
+          document.getElementById("inpPass").value = "";
+          document.getElementById("viewLogin").classList.add("hidden");
+          document.getElementById("viewApp").classList.remove("hidden");
+          document.getElementById("bottomNav").classList.remove("hidden");
+          document.getElementById("btnLogout").classList.remove("hidden");
+          showToast(currentLang === "es" ? res.mensaje_es : res.mensaje_en, true);
+          await cargarDatosAdmin();
+        } else {
+          showToast(currentLang === "es" ? res.mensaje_es : res.mensaje_en, false);
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function cerrarSesionLocal() {
+      sessionToken = null;
+      dbCache = {};
+      document.getElementById("viewApp").classList.add("hidden");
+      document.getElementById("bottomNav").classList.add("hidden");
+      document.getElementById("btnLogout").classList.add("hidden");
+      document.getElementById("viewLogin").classList.remove("hidden");
+    }
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      await callGAS({ action: "ADMIN_LOGOUT" });
+      cerrarSesionLocal();
+    });
+
+    async function cargarDatosAdmin() {
+      document.getElementById("tabContent").innerHTML = "<p>Cargando información del refugio...</p>";
+      const res = await callGAS({ action: "ADMIN_GET_ALL" });
+      if (res && res.ok && res.data) {
+        dbCache = res.data;
+        renderTab();
+      } else {
+        showToast((res && res.mensaje_es) || "No se pudieron cargar los datos", false);
+      }
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        renderTab();
+      });
+    });
+
+    document.getElementById("btnLang").addEventListener("click", () => {
+      currentLang = currentLang === "es" ? "en" : "es";
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (I18N[currentLang][key]) el.textContent = I18N[currentLang][key];
+      });
+      if (sessionToken) renderTab();
+    });
+
+    function openModal(title, htmlContent) {
+      lastFocusEl = document.activeElement;
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = htmlContent;
+      document.getElementById("modalBackdrop").classList.add("open");
+      document.getElementById("btnCloseModal").focus();
+    }
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+      if (lastFocusEl) lastFocusEl.focus();
+    }
+    document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.getElementById("modalBackdrop").classList.contains("open")) closeModal();
+    });
+
+    document.getElementById("btnHelp").addEventListener("click", () => {
+      const info = AYUDA_EXPRESS[currentTab] || AYUDA_EXPRESS.retiros;
+      openModal("Ayuda Express · " + currentTab.toUpperCase(), `
+        <div class="card" style="background:#F7F3E9;">
+          <p style="margin-bottom:10px;"><strong>1. Qué haces:</strong> ${info.haces}</p>
+          <p style="margin-bottom:10px;"><strong>2. Qué pasa:</strong> ${info.pasa}</p>
+          <p><strong>3. Qué sigue:</strong> ${info.sigue}</p>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="closeModal()">Entendido</button>
+      `);
+    });
+
+    document.getElementById("btnAboutFactory").addEventListener("click", () => {
+      openModal("BlaCes Project Technologies", `
+        <div class="factory-zone" style="padding:12px;background:var(--factory-fondo);border-radius:12px;">
+          <p style="margin-bottom:8px;"><strong>Plataforma Autónoma Villa San Rafael v2.0</strong></p>
+          <p style="font-size:0.88rem;color:#444;margin-bottom:10px;">Arquitectura Free-First diseñada para gestionar contenido, medios y clientes sin dependencia técnica.</p>
+          <p style="font-size:0.8rem;color:#595959;">Stack: GitHub Pages · Google Apps Script · Google Sheets · Google Drive.</p>
+        </div>
+      `);
+    });
+
+    function buildPhotoPickerHTML(fieldName, currentUrl, tituloSugerido, etiquetaPersonalizada) {
+      const gal = dbCache.GALERIA || [];
+      const labelTxt = etiquetaPersonalizada || "Fotografía";
+      const thumbsHtml = gal.slice(0, 12).map(g => `
+        <img class="mini-gal-thumb ${g.URL_Recurso === currentUrl ? "selected" : ""}"
+             src="${esc(g.URL_Recurso)}" title="${esc(g.Titulo)}"
+             onclick="seleccionarFotoExistente('${fieldName}', '${esc(g.URL_Recurso)}', this)">
+      `).join("");
+
+      return `
+        <div class="photo-picker-box">
+          <label style="display:block;font-size:0.85rem;font-weight:700;margin-bottom:8px;">${esc(labelTxt)}</label>
+          <input type="hidden" name="${fieldName}" id="hid_${fieldName}" value="${esc(currentUrl || "")}">
+          <div class="photo-preview-row">
+            <img id="prev_${fieldName}" class="photo-preview-img" src="${esc(currentUrl || "")}" alt="" style="${currentUrl ? "" : "opacity:0.25;"}" onerror="this.style.opacity='0.25'">
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+              <input type="file" id="file_${fieldName}" accept="image/*" class="hidden"
+                     onchange="subirFotoDesdeFormulario(this, '${fieldName}', '${esc(tituloSugerido)}')">
+              <button type="button" class="btn btn-outline" style="width:100%;min-height:40px;font-size:0.84rem;"
+                      id="btnUp_${fieldName}" onclick="document.getElementById('file_${fieldName}').click()">
+                📸 Subir / Cambiar foto
+              </button>
+              <button type="button" class="btn" style="width:100%;min-height:36px;font-size:0.8rem;background:#FDECEA;color:#B3261E;"
+                      onclick="quitarFotoFormulario('${fieldName}')">
+                ✕ Quitar foto
+              </button>
+            </div>
+          </div>
+          <div id="stUp_${fieldName}" style="font-size:0.78rem;color:var(--vsr-tinta-suave);">
+            Se optimiza y sube automáticamente.
+          </div>
+          ${gal.length ? `<div style="font-size:0.75rem;color:var(--vsr-tinta-suave);margin-top:6px;">O toca una foto ya guardada en tu galería:</div><div class="mini-gal-strip">${thumbsHtml}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function seleccionarFotoExistente(fieldName, url, imgEl) {
+      document.getElementById("hid_" + fieldName).value = url;
+      const prev = document.getElementById("prev_" + fieldName);
+      prev.src = url;
+      prev.style.opacity = "1";
+      imgEl.parentElement.querySelectorAll(".mini-gal-thumb").forEach(t => t.classList.remove("selected"));
+      imgEl.classList.add("selected");
+      showToast("Fotografía seleccionada", true);
+    }
+
+    function quitarFotoFormulario(fieldName) {
+      document.getElementById("hid_" + fieldName).value = "";
+      const prev = document.getElementById("prev_" + fieldName);
+      prev.src = "";
+      prev.style.opacity = "0.25";
+      document.querySelectorAll(".mini-gal-thumb").forEach(t => t.classList.remove("selected"));
+      showToast("Foto quitada. Guarda para confirmar.", true);
+    }
+
+    async function subirFotoDesdeFormulario(inputEl, fieldName, tituloBase) {
+      if (!inputEl.files || !inputEl.files[0]) return;
+      const btn = document.getElementById("btnUp_" + fieldName);
+      const st  = document.getElementById("stUp_" + fieldName);
+      btn.disabled = true;
+      st.textContent = "Optimizando y subiendo foto...";
+      try {
+        const base64Data = await comprimirImagenCliente(inputEl.files[0], 1400, 0.80);
+        const res = await callGAS({
+          action: "ADMIN_UPLOAD_MEDIA",
+          media: { titulo: tituloBase || "Foto Villa San Rafael", mimeType: "image/jpeg", base64Data: base64Data, registrarEnGaleria: true }
+        });
+        if (res.ok && res.data && res.data.url) {
+          document.getElementById("hid_" + fieldName).value = res.data.url;
+          const prev = document.getElementById("prev_" + fieldName);
+          prev.src = res.data.url;
+          prev.style.opacity = "1";
+          st.textContent = "✓ Foto cargada y lista para guardar.";
+          st.style.color = "#1E6B3A";
+        } else {
+          st.textContent = res.mensaje_es || "No se pudo subir la foto.";
+          st.style.color = "#B3261E";
+        }
+      } catch (err) {
+        st.textContent = "Error procesando la imagen.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderTab() {
+      const cont = document.getElementById("tabContent");
+      if (currentTab === "retiros") renderRetiros(cont);
+      else if (currentTab === "fisio") renderFisio(cont);
+      else if (currentTab === "productos") renderProductos(cont);
+      else if (currentTab === "fotos") renderFotos(cont);
+      else if (currentTab === "ajustes") renderAjustes(cont);
+    }
+
+    function renderRetiros(cont) {
+      const lista = dbCache.EXPERIENCIAS_ENCABEZADO || [];
+      let html = `
+        <div class="section-header">
+          <h2>Retiros y Pasadías</h2>
+          <button type="button" class="btn btn-primary" style="width:auto;" onclick="abrirFormExperiencia()">+ Nuevo</button>
+        </div>
+      `;
+      lista.forEach(item => {
+        const activo = String(item.Estado || "").toLowerCase() !== "oculto";
+        html += `
+          <div class="card">
+            <div class="card-top">
+              <img class="thumb" src="${esc(item.Drive_URL_Imagen)}" alt="" onerror="this.style.visibility='hidden'">
+              <div class="card-info">
+                <div class="card-title">${esc(item.Nombre_Retiro)}</div>
+                <div class="card-meta">${esc(item.Tipo_Retiro)} · ${fmtMoneda(item.Valor_Total)} · Cupos: ${esc(item.Cupo_Max)}</div>
+                <div class="card-desc">${esc(item.Descripcion_Corta)}</div>
+                <div style="margin-top:6px;"><span class="badge ${activo ? "badge-ok" : "badge-off"}">${esc(item.Estado || "Abierto")}</span></div>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn btn-outline" onclick='abrirFormExperiencia(${JSON.stringify(item).replace(/'/g, "&#39;")})'>Editar</button>
+              <button type="button" class="btn btn-secondary" onclick="confirmarEliminar('EXPERIENCIAS_ENCABEZADO','${esc(item.ID_Experiencia)}','${esc(item.Nombre_Retiro)}')">Eliminar</button>
+            </div>
+          </div>
+        `;
+      });
+      cont.innerHTML = html || "<p>No hay experiencias registradas.</p>";
+    }
+
+    function abrirFormExperiencia(item = {}) {
+      openModal(item.ID_Experiencia ? "Editar Experiencia" : "Nueva Experiencia", `
+        <form id="frmExp">
+          <input type="hidden" name="ID_Experiencia" value="${esc(item.ID_Experiencia || "")}">
+          <div class="field"><label>Nombre del retiro o pasadía *</label><input name="Nombre_Retiro" required value="${esc(item.Nombre_Retiro || "")}"></div>
+          <div class="row-2">
+            <div class="field"><label>Tipo</label><select name="Tipo_Retiro">
+              <option ${item.Tipo_Retiro === "Pasadía" ? "selected" : ""}>Pasadía</option>
+              <option ${item.Tipo_Retiro === "Retiro" ? "selected" : ""}>Retiro</option>
+            </select></div>
+            <div class="field"><label>Valor Total (COP) *</label><input type="number" name="Valor_Total" required value="${parseNum(item.Valor_Total)}"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Fecha Inicio</label><input type="date" name="Fecha_Inicio" value="${fmtDateInput(item.Fecha_Inicio)}"></div>
+            <div class="field"><label>Fecha Fin</label><input type="date" name="Fecha_Fin" value="${fmtDateInput(item.Fecha_Fin)}"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Cupo Máximo</label><input type="number" name="Cupo_Max" value="${esc(item.Cupo_Max || 12)}"></div>
+            <div class="field"><label>Estado</label><select name="Estado">
+              <option ${item.Estado === "Abierto" ? "selected" : ""}>Abierto</option>
+              <option ${item.Estado === "Agotado" ? "selected" : ""}>Agotado</option>
+              <option ${item.Estado === "Oculto" ? "selected" : ""}>Oculto</option>
+            </select></div>
+          </div>
+          ${buildPhotoPickerHTML("Drive_URL_Imagen", item.Drive_URL_Imagen, item.Nombre_Retiro || "Experiencia")}
+          <div class="field"><label>Descripción corta</label><textarea name="Descripcion_Corta">${esc(item.Descripcion_Corta || "")}</textarea></div>
+          <button type="submit" class="btn btn-primary">Publicar cambio</button>
+        </form>
+      `);
+      document.getElementById("frmExp").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = Object.fromEntries(new FormData(e.target).entries());
+        fd.Cupo_Min = item.Cupo_Min || 4;
+        await guardarRegistro("EXPERIENCIAS_ENCABEZADO", fd);
+      });
+    }
+
+    function renderFisio(cont) {
+      const sub = subTabState.fisio;
+      let html = `
+        <div class="section-header">
+          <h2>Fisioterapia</h2>
+          <button type="button" class="btn btn-primary" style="width:auto;" onclick="${sub === "planes" ? "abrirFormPlan()" : "abrirFormEspecialista()"}">+ Nuevo</button>
+        </div>
+        <div class="subtabs">
+          <button type="button" class="subtab ${sub === "planes" ? "active" : ""}" onclick="subTabState.fisio='planes';renderTab()">Planes (${(dbCache.SERVICIOS_PLANES||[]).length})</button>
+          <button type="button" class="subtab ${sub === "esp" ? "active" : ""}" onclick="subTabState.fisio='esp';renderTab()">Especialistas (${(dbCache.ESPECIALISTAS||[]).length})</button>
+        </div>
+      `;
+      if (sub === "planes") {
+        (dbCache.SERVICIOS_PLANES || []).forEach(p => {
+          html += `
+            <div class="card">
+              <div class="card-title">${esc(p.Nombre_Plan)}</div>
+              <div class="card-meta">${esc(p.Modalidad)} · ${esc(p.Total_Sesiones)} sesiones · ${fmtMoneda(p.Valor_Plan)}</div>
+              <div class="card-desc">${esc(p.Descripcion_General)}</div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-outline" onclick='abrirFormPlan(${JSON.stringify(p).replace(/'/g, "&#39;")})'>Editar</button>
+                <button type="button" class="btn btn-secondary" onclick="confirmarEliminar('SERVICIOS_PLANES','${esc(p.ID_Plan)}','${esc(p.Nombre_Plan)}')">Eliminar</button>
+              </div>
+            </div>
+          `;
+        });
+      } else {
+        (dbCache.ESPECIALISTAS || []).forEach(esp => {
+          html += `
+            <div class="card">
+              <div class="card-top">
+                <img class="thumb" src="${esc(esp.Foto_URL)}" alt="" onerror="this.style.visibility='hidden'">
+                <div class="card-info">
+                  <div class="card-title">${esc(esp.Nombre)}</div>
+                  <div class="card-meta">${esc(esp.Titulo_Profesional)} · ${esc(esp.Experiencia_Anos)}</div>
+                  <div class="card-desc">${esc(esp.Biografia_Corta)}</div>
+                </div>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-outline" onclick='abrirFormEspecialista(${JSON.stringify(esp).replace(/'/g, "&#39;")})'>Editar</button>
+              </div>
+            </div>
+          `;
+        });
+      }
+      cont.innerHTML = html;
+    }
+
+    function abrirFormPlan(item = {}) {
+      openModal(item.ID_Plan ? "Editar Plan Fisio" : "Nuevo Plan Fisio", `
+        <form id="frmPlan">
+          <input type="hidden" name="ID_Plan" value="${esc(item.ID_Plan || "")}">
+          <div class="field"><label>Nombre del Plan *</label><input name="Nombre_Plan" required value="${esc(item.Nombre_Plan || "")}"></div>
+          <div class="row-2">
+            <div class="field"><label>Modalidad</label><select name="Modalidad">
+              <option ${item.Modalidad === "Individual" ? "selected" : ""}>Individual</option>
+              <option ${item.Modalidad === "Grupal" ? "selected" : ""}>Grupal</option>
+            </select></div>
+            <div class="field"><label>Total Sesiones</label><input type="number" name="Total_Sesiones" value="${esc(item.Total_Sesiones || 1)}"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Valor Plan (COP) *</label><input type="number" name="Valor_Plan" required value="${parseNum(item.Valor_Plan)}"></div>
+            <div class="field"><label>Estado</label><select name="Estado">
+              <option ${item.Estado === "Activo" ? "selected" : ""}>Activo</option>
+              <option ${item.Estado === "Oculto" ? "selected" : ""}>Oculto</option>
+            </select></div>
+          </div>
+          <div class="field"><label>Descripción</label><textarea name="Descripcion_General">${esc(item.Descripcion_General || "")}</textarea></div>
+          <button type="submit" class="btn btn-primary">Publicar cambio</button>
+        </form>
+      `);
+      document.getElementById("frmPlan").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await guardarRegistro("SERVICIOS_PLANES", Object.fromEntries(new FormData(e.target).entries()));
+      });
+    }
+
+    function abrirFormEspecialista(item = {}) {
+      openModal(item.ID_Especialista ? "Editar Especialista" : "Nuevo Especialista", `
+        <form id="frmEsp">
+          <input type="hidden" name="ID_Especialista" value="${esc(item.ID_Especialista || "")}">
+          <div class="field"><label>Nombre *</label><input name="Nombre" required value="${esc(item.Nombre || "")}"></div>
+          <div class="field"><label>Título Profesional</label><input name="Titulo_Profesional" value="${esc(item.Titulo_Profesional || "")}"></div>
+          <div class="row-2">
+            <div class="field"><label>Experiencia</label><input name="Experiencia_Anos" value="${esc(item.Experiencia_Anos || "+15 años de experiencia")}"></div>
+            <div class="field"><label>Estado</label><select name="Estado"><option>Activo</option><option>Oculto</option></select></div>
+          </div>
+          <div class="field"><label>Especialidades</label><input name="Especialidades" value="${esc(item.Especialidades || "")}"></div>
+          ${buildPhotoPickerHTML("Foto_URL", item.Foto_URL, item.Nombre || "Especialista")}
+          <div class="field"><label>Biografía Corta</label><textarea name="Biografia_Corta">${esc(item.Biografia_Corta || "")}</textarea></div>
+          <button type="submit" class="btn btn-primary">Publicar cambio</button>
+        </form>
+      `);
+      document.getElementById("frmEsp").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await guardarRegistro("ESPECIALISTAS", Object.fromEntries(new FormData(e.target).entries()));
+      });
+    }
+
+    function renderProductos(cont) {
+      const lista = dbCache.PRODUCTOS || [];
+      let html = `
+        <div class="section-header">
+          <h2>Productos Naturales</h2>
+          <button type="button" class="btn btn-primary" style="width:auto;" onclick="abrirFormProducto()">+ Nuevo</button>
+        </div>
+      `;
+      lista.forEach(prod => {
+        html += `
+          <div class="card">
+            <div class="card-top">
+              <img class="thumb" src="${esc(prod.URL_Imagen)}" alt="" onerror="this.style.visibility='hidden'">
+              <div class="card-info">
+                <div class="card-title">${esc(prod.Nombre_Producto)}</div>
+                <div class="card-meta">${esc(prod.Presentacion)} · ${fmtMoneda(prod.Precio)}</div>
+                <div class="card-desc">${esc(prod.Beneficio_Clave)}</div>
+                <div style="margin-top:6px;"><span class="badge badge-ok">${esc(prod.Disponibilidad || "Disponible")}</span></div>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn btn-outline" onclick='abrirFormProducto(${JSON.stringify(prod).replace(/'/g, "&#39;")})'>Editar</button>
+              <button type="button" class="btn btn-secondary" onclick="confirmarEliminar('PRODUCTOS','${esc(prod.ID_Producto)}','${esc(prod.Nombre_Producto)}')">Eliminar</button>
+            </div>
+          </div>
+        `;
+      });
+      cont.innerHTML = html;
+    }
+
+    function abrirFormProducto(item = {}) {
+      openModal(item.ID_Producto ? "Editar Producto" : "Nuevo Producto", `
+        <form id="frmProd">
+          <input type="hidden" name="ID_Producto" value="${esc(item.ID_Producto || "")}">
+          <div class="field"><label>Nombre del Producto *</label><input name="Nombre_Producto" required value="${esc(item.Nombre_Producto || "")}"></div>
+          <div class="row-2">
+            <div class="field"><label>Presentación</label><input name="Presentacion" placeholder="Frasco 250g" value="${esc(item.Presentacion || "")}"></div>
+            <div class="field"><label>Precio (COP) *</label><input type="number" name="Precio" required value="${parseNum(item.Precio)}"></div>
+          </div>
+          <div class="field"><label>Disponibilidad</label><select name="Disponibilidad">
+            <option ${item.Disponibilidad === "Disponible" ? "selected" : ""}>Disponible</option>
+            <option ${item.Disponibilidad === "Agotado" ? "selected" : ""}>Agotado</option>
+            <option ${item.Disponibilidad === "Oculto" ? "selected" : ""}>Oculto</option>
+          </select></div>
+          ${buildPhotoPickerHTML("URL_Imagen", item.URL_Imagen, item.Nombre_Producto || "Producto")}
+          <div class="field"><label>Beneficio Clave</label><textarea name="Beneficio_Clave">${esc(item.Beneficio_Clave || "")}</textarea></div>
+          <button type="submit" class="btn btn-primary">Publicar cambio</button>
+        </form>
+      `);
+      document.getElementById("frmProd").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await guardarRegistro("PRODUCTOS", Object.fromEntries(new FormData(e.target).entries()));
+      });
+    }
+
+    function renderFotos(cont) {
+      const gal = dbCache.GALERIA || [];
+      let html = `
+        <div class="section-header"><h2>Galería del Refugio</h2></div>
+        <div class="card">
+          <div class="field"><label for="inpFotoTitle">1. Título breve de la foto</label><input type="text" id="inpFotoTitle" placeholder="Ej: Sendero al río"></div>
+          <div class="field"><label for="inpFile">2. Elige foto desde tu celular</label><input type="file" id="inpFile" accept="image/*"></div>
+          <button type="button" class="btn btn-primary" id="btnSubirFoto">Subir y optimizar foto</button>
+        </div>
+        <div class="media-grid">
+      `;
+      gal.forEach(m => {
+        html += `
+          <div class="media-item">
+            <img src="${esc(m.URL_Recurso)}" alt="${esc(m.Titulo)}">
+            <div class="media-item-body">
+              <div class="media-item-title">${esc(m.Titulo)}</div>
+              <button type="button" class="btn" style="width:100%;min-height:36px;font-size:0.78rem;margin-top:6px;background:#FDECEA;color:#B3261E;"
+                      onclick="confirmarEliminarFoto('${esc(m.ID_Media)}','${esc(m.URL_Recurso)}','${esc(m.Titulo)}')">
+                Eliminar foto
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      html += `</div>`;
+      cont.innerHTML = html;
+      document.getElementById("btnSubirFoto").addEventListener("click", procesarYSubirFoto);
+    }
+
+    function confirmarEliminarFoto(idMedia, urlRecurso, titulo) {
+      openModal("Eliminar fotografía", `
+        <p style="margin-bottom:16px;">¿Deseas eliminar <strong>${esc(titulo)}</strong> de la galería y liberarla de Google Drive?</p>
+        <div class="row-2">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+          <button type="button" class="btn btn-secondary" id="btnConfirmDelFoto">Sí, eliminar</button>
+        </div>
+      `);
+      document.getElementById("btnConfirmDelFoto").addEventListener("click", async () => {
+        const res = await callGAS({ action: "ADMIN_DELETE_MEDIA", idMedia: idMedia, urlRecurso: urlRecurso });
+        showToast(res.mensaje_es, res.ok);
+        closeModal();
+        if (res.ok) await cargarDatosAdmin();
+      });
+    }
+
+    async function procesarYSubirFoto() {
+      const fileInp = document.getElementById("inpFile");
+      const titulo  = document.getElementById("inpFotoTitle").value.trim() || "Foto Villa San Rafael";
+      const btn     = document.getElementById("btnSubirFoto");
+      if (!fileInp.files || !fileInp.files[0]) {
+        showToast("Selecciona primero una fotografía", false);
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Comprimiendo y subiendo...";
+      try {
+        const base64Data = await comprimirImagenCliente(fileInp.files[0], 1400, 0.80);
+        const res = await callGAS({
+          action: "ADMIN_UPLOAD_MEDIA",
+          media: { titulo: titulo, mimeType: "image/jpeg", base64Data: base64Data, registrarEnGaleria: true }
+        });
+        if (res.ok) {
+          showToast(res.mensaje_es, true);
+          await cargarDatosAdmin();
+        } else {
+          showToast(res.mensaje_es || "Error al subir foto", false);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Subir y optimizar foto";
+      }
+    }
+
+    function comprimirImagenCliente(file, maxDim, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality).split(",")[1]);
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderAjustes(cont) {
+      const sub = subTabState.ajustes;
+      const leads = dbCache.LEADS_CONTACTO || [];
+      const resenas = dbCache.RESENAS || [];
+      let html = `
+        <div class="section-header"><h2>Ajustes y Leads</h2></div>
+        <div class="subtabs">
+          <button type="button" class="subtab ${sub === "config" ? "active" : ""}" onclick="subTabState.ajustes='config';renderTab()">Portada, Textos y Clave</button>
+          <button type="button" class="subtab ${sub === "leads" ? "active" : ""}" onclick="subTabState.ajustes='leads';renderTab()">Leads (${leads.length})</button>
+          <button type="button" class="subtab ${sub === "resenas" ? "active" : ""}" onclick="subTabState.ajustes='resenas';renderTab()">Reseñas (${resenas.length})</button>
+        </div>
+      `;
+
+      if (sub === "config") {
+        const cfgRows = dbCache.CONFIG || [];
+        const mapActual = {};
+        cfgRows.forEach(r => { mapActual[String(r.Clave).trim()] = r.Valor; });
+
+        html += `<form id="frmConfig" class="card">`;
+        html += buildPhotoPickerHTML("url_foto_portada", mapActual.url_foto_portada || "", "Portada Villa San Rafael", "Foto grande de portada (Hero)");
+        html += buildPhotoPickerHTML("url_foto_fisio", mapActual.url_foto_fisio || "", "Fisioterapia Villa San Rafael", "Foto sección Fisioterapia");
+
+        cfgRows.forEach(r => {
+          const k = String(r.Clave || "").trim();
+          if (k === "url_foto_portada" || k === "url_foto_fisio") return;
+          html += `<div class="field"><label>${esc(k)}</label><input name="${esc(k)}" value="${esc(r.Valor)}"></div>`;
+        });
+        html += `<button type="submit" class="btn btn-primary">Guardar configuración</button></form>`;
+
+        html += `
+          <form id="frmPass" class="card" style="margin-top:16px;">
+            <h3 style="font-family:var(--font-serif);color:var(--vsr-bosque);margin-bottom:10px;">Cambiar mi clave de acceso</h3>
+            <div class="field"><label for="inpNewPass">Nueva clave (mínimo 6 caracteres)</label><input type="password" id="inpNewPass" minlength="6" required placeholder="••••••••"></div>
+            <button type="submit" class="btn btn-outline" style="width:100%;">Actualizar clave</button>
+          </form>
+        `;
+        cont.innerHTML = html;
+
+        document.getElementById("frmConfig").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const map = Object.fromEntries(new FormData(e.target).entries());
+          const res = await callGAS({ action: "ADMIN_SAVE_CONFIG", configMap: map });
+          showToast(res.mensaje_es, res.ok);
+          if (res.ok) await cargarDatosAdmin();
+        });
+
+        document.getElementById("frmPass").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const np = document.getElementById("inpNewPass").value.trim();
+          const res = await callGAS({ action: "ADMIN_CHANGE_PASSWORD", newPassword: np });
+          showToast(res.mensaje_es, res.ok);
+          if (res.ok) e.target.reset();
+        });
+      } else if (sub === "leads") {
+        leads.slice().reverse().forEach(l => {
+          html += `
+            <div class="card">
+              <div class="card-title">${esc(l.Nombre)} · <span class="badge ${l.Estado === "Atendido" ? "badge-ok" : "badge-off"}">${esc(l.Estado || "Nuevo")}</span></div>
+              <div class="card-meta">${esc(l.Fecha_Hora)} · Interés: ${esc(l.Interes)}</div>
+              <div class="card-desc">${esc(l.Mensaje)}</div>
+              <div class="card-actions">
+                <a class="btn btn-wa" target="_blank" href="https://wa.me/${String(l.Telefono||"").replace(/\D/g,"")}">WhatsApp</a>
+                <button type="button" class="btn btn-outline" onclick='marcarLeadAtendido(${JSON.stringify(l).replace(/'/g, "&#39;")})'>Marcar Atendido</button>
+              </div>
+            </div>
+          `;
+        });
+        cont.innerHTML = html + (leads.length === 0 ? "<p>Aún no hay mensajes registrados.</p>" : "");
+      } else {
+        resenas.forEach(rs => {
+          html += `
+            <div class="card">
+              <div class="card-title">${esc(rs.Nombre_Cliente)} (${esc(rs.Calificacion)}★)</div>
+              <div class="card-meta">${esc(rs.Rol_Ciudad)} · ${esc(rs.Servicio_Tomado)}</div>
+              <div class="card-desc">"${esc(rs.Testimonio)}"</div>
+            </div>
+          `;
+        });
+        cont.innerHTML = html;
+      }
+    }
+
+    async function marcarLeadAtendido(lead) {
+      lead.Estado = "Atendido";
+      await guardarRegistro("LEADS_CONTACTO", lead);
+    }
+
+    async function guardarRegistro(hoja, registro) {
+      const res = await callGAS({ action: "ADMIN_SAVE_ROW", hoja: hoja, registro: registro });
+      showToast(res.mensaje_es, res.ok);
+      if (res.ok) {
+        closeModal();
+        await cargarDatosAdmin();
+      }
+    }
+
+    function confirmarEliminar(hoja, id, nombre) {
+      openModal("Confirmar eliminación", `
+        <p style="margin-bottom:16px;">¿Deseas eliminar <strong>${esc(nombre)}</strong>?</p>
+        <div class="row-2">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+          <button type="button" class="btn btn-secondary" id="btnConfirmDel">Sí, eliminar</button>
+        </div>
+      `);
+      document.getElementById("btnConfirmDel").addEventListener("click", async () => {
+        const res = await callGAS({ action: "ADMIN_DELETE_ROW", hoja: hoja, idRegistro: id });
+        showToast(res.mensaje_es, res.ok);
+        closeModal();
+        if (res.ok) await cargarDatosAdmin();
+      });
+    }
+
+    function parseNum(val) {
+      if (typeof val === "number") return isNaN(val) ? 0 : val;
+      const limpio = String(val || "0").replace(/[^\d]/g, "");
+      return Number(limpio) || 0;
+    }
+    function fmtMoneda(val) {
+      const n = parseNum(val);
+      return n > 0 ? "$" + n.toLocaleString("es-CO") : "Consultar tarifa";
+    }
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function fmtDateInput(val) {
+      if (!val) return "";
+      const d = new Date(val);
+      return isNaN(d.getTime()) ? String(val).slice(0, 10) : d.toISOString().slice(0, 10);
+    }
+  </script>
+</body>
+</html>
