@@ -216,6 +216,11 @@ function aplicarConfig() {
   const waDefault = buildWaUrl("Hola Blanca Esther, vengo desde la página de Villa San Rafael y quisiera información.");
   document.getElementById("btnWaDirect").href = waDefault;
   document.getElementById("waFloatBtn").href = waDefault;
+  if (c.url_foto_portada) {
+    const heroEl = document.getElementById("inicio");
+    const cleanHero = resolverImagen(c.url_foto_portada, "assets/Imagenes/galeria-rio.jpg");
+    heroEl.style.backgroundImage = `linear-gradient(180deg, rgba(35, 53, 41, 0.78) 0%, rgba(52, 77, 60, 0.72) 100%), url("${cleanHero}")`;
+  }
 }
 
 // ============================================================================
