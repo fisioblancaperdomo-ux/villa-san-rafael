@@ -321,16 +321,13 @@
       payload.token = sessionToken;
       payload.requestId = "REQ-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
       try {
-        const res = await fetch(API_URL, {
-          method: "POST", redirect: "follow",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
+        const url = API_URL + "?payload=" + encodeURIComponent(JSON.stringify(payload));
+        const res = await fetch(url, { method: "GET", redirect: "follow" });
         const data = await res.json();
         if (data && data.codigo === "AUTH_REQUIRED") cerrarSesionLocal();
         return data;
       } catch (e) {
-        return { ok: false, mensaje_es: "RESULTADO NO CONFIRMADO: revisa tu señal." };
+        return { ok: false, mensaje_es: "RESULTADO NO CONFIRMADO: revisa tu conexión." };
       }
     }
     function showToast(msg, isOk = true) {
@@ -892,3 +889,4 @@
   </script>
 </body>
 </html>
+
