@@ -297,6 +297,17 @@ function runConciergeRoute(route) {
 // ============================================================================
 // RENDERIZADO DE SECCIONES CON FALLBACK MULTIMEDIA
 // ============================================================================
+function parseNum(val) {
+  if (typeof val === "number") return isNaN(val) ? 0 : val;
+  const limpio = String(val || "0").replace(/[^\d]/g, "");
+  return Number(limpio) || 0;
+}
+
+function fmtMoneda(val) {
+  const n = parseNum(val);
+  return n > 0 ? "$" + n.toLocaleString("es-CO") + " COP" : (lang === "es" ? "Consultar tarifa" : "Inquire for pricing");
+}
+
 function renderRetiros() {
   const cont = document.getElementById("gridRetiros");
   const list = siteData.experiencias || [];
@@ -306,11 +317,11 @@ function renderRetiros() {
     const wa  = buildWaUrl(`Hola Blanca, quiero información sobre ${r.Nombre_Retiro}`);
     return `
       <article class="card">
-        <img class="card-img" src="${img}" alt="${esc(r.Nombre_Retiro)}" loading="lazy">
+        <img class="card-img" src="${img}" alt="${esc(r.Nombre_Retiro)}" loading="lazy" onerror="this.onerror=null;this.src='assets/Imagenes/retiro-pomo.jpg';">
         <div class="card-body">
           <div class="card-kicker">${esc(r.Tipo_Retiro || "Experiencia")} · ${esc(r.Estado || "Abierto")}</div>
           <h3 class="card-title">${esc(r.Nombre_Retiro)}</h3>
-          <div class="card-price">$${Number(r.Valor_Total || 0).toLocaleString("es-CO")} COP</div>
+          <div class="card-price">${fmtMoneda(r.Valor_Total)}</div>
           <p class="card-text">${esc(r.Descripcion_Corta)}</p>
           <a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener">Reservar cupo por WhatsApp</a>
         </div>
@@ -330,7 +341,7 @@ function renderFisio() {
         <div class="card-body">
           <div class="card-kicker">${esc(p.Modalidad)} · ${esc(p.Total_Sesiones)} sesiones</div>
           <h3 class="card-title">${esc(p.Nombre_Plan)}</h3>
-          <div class="card-price">$${Number(p.Valor_Plan || 0).toLocaleString("es-CO")} COP</div>
+          <div class="card-price">${fmtMoneda(p.Valor_Plan)}</div>
           <p class="card-text">${esc(p.Descripcion_General)}</p>
           <a class="btn btn-primary" href="${wa}" target="_blank" rel="noopener">Agendar valoración</a>
         </div>
@@ -342,9 +353,9 @@ function renderFisio() {
   if (esps.length) {
     document.getElementById("boxEspecialistas").innerHTML = esps.map(e => `
       <div class="card" style="flex-direction:row;align-items:center;padding:16px;gap:16px;flex-wrap:wrap;">
-        <img src="${resolverImagen(e.Foto_URL, "assets/Imagenes/blanca-perdomo.jpg")}" alt="${esc(e.Nombre)}" style="width:88px;height:88px;border-radius:50%;object-fit:cover;">
+        <img src="${resolverImagen(e.Foto_URL, "assets/Imagenes/blanca-perdomo.jpg")}" alt="${esc(e.Nombre)}" style="width:88px;height:88px;border-radius:50%;object-fit:cover;" onerror="this.onerror=null;this.src='assets/Imagenes/blanca-perdomo.jpg';">
         <div style="flex:1;min-width:220px;">
-          <div class="card-kicker">${esc(e.Titulo_Profesional)} · ${esc(e.Experiencia_Anos)} años de experiencia</div>
+          <div class="card-kicker">${esc(e.Titulo_Profesional)} · ${esc(e.Experiencia_Anos)}</div>
           <h3 class="card-title" style="margin-bottom:4px;">${esc(e.Nombre)}</h3>
           <p style="font-size:0.9rem;color:var(--text-muted);">${esc(e.Biografia_Corta)}</p>
         </div>
@@ -361,11 +372,11 @@ function renderProductos() {
     const wa  = buildWaUrl(`Hola Blanca, quiero pedir el producto: ${p.Nombre_Producto}`);
     return `
       <article class="card">
-        <img class="card-img" src="${img}" alt="${esc(p.Nombre_Producto)}" loading="lazy">
+        <img class="card-img" src="${img}" alt="${esc(p.Nombre_Producto)}" loading="lazy" onerror="this.onerror=null;this.src='assets/Imagenes/mantequilla.jpg';">
         <div class="card-body">
           <div class="card-kicker">${esc(p.Presentacion)}</div>
           <h3 class="card-title">${esc(p.Nombre_Producto)}</h3>
-          <div class="card-price">$${Number(p.Precio || 0).toLocaleString("es-CO")} COP</div>
+          <div class="card-price">${fmtMoneda(p.Precio)}</div>
           <p class="card-text">${esc(p.Beneficio_Clave)}</p>
           <a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener">Pedir por WhatsApp</a>
         </div>
@@ -378,7 +389,7 @@ function renderGaleriaYResenas() {
   const gal = siteData.galeria || [];
   const galBox = document.getElementById("gridGaleria");
   if (gal.length) {
-    galBox.innerHTML = gal.map(g => `<img src="${resolverImagen(g.URL_Recurso, "assets/Imagenes/galeria-rio.jpg")}" alt="${esc(g.Titulo)}" loading="lazy">`).join("");
+    galBox.innerHTML = gal.map(g => `<img src="${resolverImagen(g.URL_Recurso, "assets/Imagenes/galeria-rio.jpg")}" alt="${esc(g.Titulo)}" loading="lazy" onerror="this.onerror=null;this.src='assets/Imagenes/galeria-rio.jpg';">`).join("");
   } else {
     galBox.innerHTML = ["galeria-rio.jpg", "galeria-huerta.jpg", "galeria-almuerzo.jpg"]
       .map(f => `<img src="assets/Imagenes/${f}" alt="Villa San Rafael" loading="lazy">`).join("");
