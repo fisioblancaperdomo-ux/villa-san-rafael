@@ -106,7 +106,7 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwCuuCErgJuZnj5LPRI9TaJsESWqFCMrCb6SbZEB3um2oSJdKXgsDWz66QVt6E0McAAJg/exec";
-    let sessionToken = null, currentTab = "retiros", subTabState = { fisio: "planes", ajustes: "config" }, dbCache = {};
+    let sessionToken = localStorage.getItem("vsr_admin_tok") || null, currentTab = "retiros", subTabState = { fisio: "planes", ajustes: "config" }, dbCache = {};
 
     async function callGAS(payload) {
       payload.token = sessionToken;
@@ -151,7 +151,7 @@
       const res = await callGAS({ action: "LOGIN_ADMIN", password: document.getElementById("inpPass").value });
       btn.disabled = false;
       if (res.ok && res.data && res.data.token) {
-        sessionToken = res.data.token;
+        sessionToken = res.data.token; localStorage.setItem("vsr_admin_tok", sessionToken);
         document.getElementById("inpPass").value = "";
         document.getElementById("viewLogin").classList.add("hidden");
         document.getElementById("viewApp").classList.remove("hidden");
@@ -165,7 +165,7 @@
     });
 
     function cerrarSesionLocal() {
-      sessionToken = null; dbCache = {};
+      sessionToken = null; dbCache = {}; localStorage.removeItem("vsr_admin_tok");
       document.getElementById("viewApp").classList.add("hidden");
       document.getElementById("bottomNav").classList.add("hidden");
       document.getElementById("btnLogout").classList.add("hidden");
@@ -353,10 +353,34 @@
     }
     async function ejecutarDelFoto(id, url) { const res = await callGAS({ action: "ADMIN_DELETE_MEDIA", idMedia: id, urlRecurso: url }); showToast(res.mensaje_es, res.ok); closeModal(); if (res.ok) await cargarDatosAdmin(); }
 
+        function abrirFormResena(r = {}) {
+      openModal(r.ID_Resena ? "Editar Reseña" : "Nueva Reseña", `
+        <form id="frmRes">
+          <input type="hidden" name="ID_Resena" value="${esc(r.ID_Resena||"")}">
+          <input type="hidden" name="Fecha" value="${esc(r.Fecha||new Date().toISOString().slice(0,10))}">
+          <div class="field"><label>Nombre del Cliente *</label><input name="Nombre_Cliente" required value="${esc(r.Nombre_Cliente||"")}"></div>
+          <div class="row-2">
+            <div class="field"><label>Ciudad / Rol</label><input name="Rol_Ciudad" value="${esc(r.Rol_Ciudad||"Cali")}"></div>
+            <div class="field"><label>Calificación (1-5)</label><input type="number" min="1" max="5" name="Calificacion" value="${esc(r.Calificacion||5)}"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Servicio Tomado</label><input name="Servicio_Tomado" value="${esc(r.Servicio_Tomado||"Pasadía")}"></div>
+            <div class="field"><label>Estado</label><select name="Estado"><option ${r.Estado==="Activo"?"selected":""}>Activo</option><option ${r.Estado==="Oculto"?"selected":""}>Oculto</option></select></div>
+          </div>
+          <div class="field"><label>Testimonio *</label><textarea name="Testimonio" required>${esc(r.Testimonio||"")}</textarea></div>
+          <button type="submit" class="btn btn-primary">Guardar reseña</button>
+        </form>`);
+      document.getElementById("frmRes").addEventListener("submit", async e => { e.preventDefault(); await guardarReg("RESENAS", Object.fromEntries(new FormData(e.target).entries())); });
+    }
+
     function renderAjustes(c) {
-      const sub = subTabState.ajustes, leads = dbCache.LEADS_CONTACTO || [];
-      let h = `<h2 style="font-family:var(--font-serif);color:var(--vsr-bosque);margin-bottom:12px;">Ajustes y Clave</h2>
-      <div class="subtabs"><button type="button" class="subtab ${sub==='config'?'active':''}" onclick="subTabState.ajustes='config';renderTab()">Portada, Textos y Clave</button><button type="button" class="subtab ${sub==='leads'?'active':''}" onclick="subTabState.ajustes='leads';renderTab()">Leads (${leads.length})</button></div>`;
+      const sub = subTabState.ajustes, leads = dbCache.LEADS_CONTACTO || [], resenas = dbCache.RESENAS || [];
+      let h = `<h2 style="font-family:var(--font-serif);color:var(--vsr-bosque);margin-bottom:12px;">Ajustes, Leads y Reseñas</h2>
+      <div class="subtabs">
+        <button type="button" class="subtab ${sub==='config'?'active':''}" onclick="subTabState.ajustes='config';renderTab()">Portada, Textos y Clave</button>
+        <button type="button" class="subtab ${sub==='leads'?'active':''}" onclick="subTabState.ajustes='leads';renderTab()">Leads (${leads.length})</button>
+        <button type="button" class="subtab ${sub==='resenas'?'active':''}" onclick="subTabState.ajustes='resenas';renderTab()">Reseñas (${resenas.length})</button>
+      </div>`;
       if (sub === "config") {
         const map = {}; (dbCache.CONFIG||[]).forEach(r => map[String(r.Clave).trim()] = r.Valor);
         h += `<form id="frmPass" class="card" style="border:2px solid var(--vsr-bosque);"><h3 style="font-family:var(--font-serif);color:var(--vsr-bosque);margin-bottom:8px;">Cambiar mi clave de acceso</h3><div class="field"><label>Nueva contraseña (mínimo 6 caracteres)</label><div style="display:flex;gap:8px;"><input type="password" id="inpNewPass" minlength="6" required placeholder="Escribe tu nueva clave" style="flex:1;"><button type="button" class="btn btn-outline" style="min-width:48px;padding:0;" onclick="togglePass('inpNewPass',this)" aria-label="Mostrar nueva contraseña">👁️</button></div></div><button type="submit" class="btn btn-primary">Actualizar contraseña</button></form>`;
@@ -369,8 +393,14 @@
         c.innerHTML = h;
         document.getElementById("frmPass").addEventListener("submit", async e => { e.preventDefault(); const res = await callGAS({ action: "ADMIN_CHANGE_PASSWORD", newPassword: document.getElementById("inpNewPass").value.trim() }); showToast(res.mensaje_es, res.ok); if (res.ok) e.target.reset(); });
         document.getElementById("frmCfg").addEventListener("submit", async e => { e.preventDefault(); const res = await callGAS({ action: "ADMIN_SAVE_CONFIG", configMap: Object.fromEntries(new FormData(e.target).entries()) }); showToast(res.mensaje_es, res.ok); if (res.ok) await cargarDatosAdmin(); });
-      } else {
+      } else if (sub === "leads") {
         leads.slice().reverse().forEach(l => { h += `<div class="card"><div style="font-weight:700;">${esc(l.Nombre)} · ${esc(l.Estado||"Nuevo")}</div><div style="font-size:0.84rem;">${esc(l.Interes)} · ${esc(l.Mensaje)}</div><div class="card-actions"><a class="btn btn-wa" target="_blank" href="https://wa.me/${String(l.Telefono||"").replace(/\D/g,"")}">WhatsApp</a></div></div>`; });
+        c.innerHTML = h + (leads.length === 0 ? "<p>Aún no hay mensajes registrados.</p>" : "");
+      } else {
+        h += `<div style="margin-bottom:12px;"><button type="button" class="btn btn-primary" onclick="abrirFormResena()">+ Nueva Reseña</button></div>`;
+        resenas.forEach(rs => {
+          h += `<div class="card"><div style="font-weight:700;">${esc(rs.Nombre_Cliente)} (${esc(rs.Calificacion)}★)</div><div style="font-size:0.84rem;color:var(--vsr-terracota-texto);">${esc(rs.Rol_Ciudad)} · ${esc(rs.Servicio_Tomado)}</div><p style="font-size:0.85rem;margin-top:4px;">"${esc(rs.Testimonio)}"</p><div class="card-actions"><button type="button" class="btn btn-outline" onclick='abrirFormResena(${JSON.stringify(rs).replace(/'/g,"&#39;")})'>Editar</button><button type="button" class="btn btn-secondary" onclick="confirmarDel('RESENAS','${esc(rs.ID_Resena)}','${esc(rs.Nombre_Cliente)}')">Eliminar</button></div></div>`;
+        });
         c.innerHTML = h;
       }
     }
@@ -381,6 +411,16 @@
     function parseNum(v) { return Number(String(v||0).replace(/[^\d]/g,"")) || 0; }
     function fmtMoneda(v) { const n = parseNum(v); return n > 0 ? "$" + n.toLocaleString("es-CO") : "Consultar"; }
     function esc(s) { return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    window.addEventListener("DOMContentLoaded", async () => {
+      if (sessionToken) {
+        document.getElementById("viewLogin").classList.add("hidden");
+        document.getElementById("viewApp").classList.remove("hidden");
+        document.getElementById("bottomNav").classList.remove("hidden");
+        document.getElementById("btnLogout").classList.remove("hidden");
+        await cargarDatosAdmin();
+      }
+    });
   </script>
 </body>
 </html>
+
