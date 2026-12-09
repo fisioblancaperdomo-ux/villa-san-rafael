@@ -1,515 +1,424 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbzkyDhnnTBOP2-nBvkm3MqZz9mK2dMRUYNa0Wu3P2qwYO2x56hXnZwt5g7jdeaIVKH92w/exec";
+// ============================================================================
+// [HITO BLACES: FRONTEND_PORTAL_CONCIERGE] Villa San Rafael v2.0
+// Transport Adapter + Agente Concierge + Bilingüe ES/EN + Fallback Multimedia
+// ============================================================================
 
-let siteConfig = {};
-let allServicios = [];
-let allGaleria = [];
+const API_URL = "https://script.google.com/macros/s/AKfycbwCuuCErgJuZnj5LPRI9TaJsESWqFCMrCb6SbZEB3um2oSJdKXgsDWz66QVt6E0McAAJg/exec";
 
-document.addEventListener("DOMContentLoaded", () => {
-  cargarDatos();
-  setupFormEvents();
-  setupVideoModal();
+let siteData = {
+  config: {},
+  experiencias: [],
+  itinerarios: [],
+  planes: [],
+  sesiones: [],
+  productos: [],
+  galeria: [],
+  resenas: [],
+  especialistas: []
+};
+let lang = "es";
+let fisioFilter = "Todos";
+
+const DICT = {
+  es: {
+    nav_retiros: "Retiros y Pasadías", nav_fisio: "Fisioterapia", nav_prod: "Productos", nav_gal: "Galería", nav_contact: "Ubicación y Contacto",
+    concierge_tag: "Guía de Bienestar", concierge_reset: "Empezar de nuevo", explore_skip: "Prefiero explorar todo el catálogo por mi cuenta ↓",
+    sec_retiros_t: "Retiros y Pasadías de Bienestar", sec_retiros_s: "Jornadas guiadas en la montaña para respirar, soltar tensiones y renovar energía.",
+    sec_fisio_t: "Fisioterapia y Cuidado Corporal", sec_fisio_s: "Atención terapéutica personalizada en un entorno natural de calma.",
+    flt_all: "Todos", flt_ind: "Individuales", flt_grp: "Grupales",
+    sec_prod_t: "Línea Botánica y Natural", sec_prod_s: "Preparaciones artesanales seleccionadas para prolongar tu bienestar en casa.",
+    sec_gal_t: "Nuestro Espacio y Experiencias", sec_cont_t: "Visítanos o Escríbenos",
+    sec_cont_s: "Agenda tu valoración, reserva un cupo o solicita orientación personalizada.",
+    btn_route: "Cómo llegar (Maps / Waze)", lbl_name: "Tu nombre *", lbl_phone: "Tu WhatsApp / Teléfono *",
+    lbl_interest: "¿Qué te interesa?", lbl_msg: "Cuéntanos brevemente qué necesitas", btn_send: "Enviar solicitud",
+    c_q1: "¿Qué estás buscando hoy?",
+    c_opt_fisio: "💆‍♀️ Aliviar mi cuerpo (Fisioterapia)",
+    c_opt_retiro: "🌿 Desconectarme (Retiros / Pasadías)",
+    c_opt_prod: "🍯 Cuidado natural en casa",
+    c_opt_unsure: "✨ Aún no lo sé, oriéntame",
+    c_wa_cta: "Reservar / Consultar por WhatsApp",
+    c_other: "Ver otra opción"
+  },
+  en: {
+    nav_retiros: "Retreats & Day Passes", nav_fisio: "Physiotherapy", nav_prod: "Products", nav_gal: "Gallery", nav_contact: "Location & Contact",
+    concierge_tag: "Wellness Guide", concierge_reset: "Start over", explore_skip: "I prefer to browse the full catalog myself ↓",
+    sec_retiros_t: "Wellness Retreats & Day Passes", sec_retiros_s: "Guided mountain sessions to breathe, release tension, and renew energy.",
+    sec_fisio_t: "Physiotherapy & Body Care", sec_fisio_s: "Personalized therapeutic care in a peaceful natural setting.",
+    flt_all: "All", flt_ind: "Individual", flt_grp: "Group",
+    sec_prod_t: "Botanical & Natural Line", sec_prod_s: "Artisanal preparations crafted to extend your wellness at home.",
+    sec_gal_t: "Our Sanctuary & Experiences", sec_cont_t: "Visit or Message Us",
+    sec_cont_s: "Book your assessment, reserve a spot, or request personal guidance.",
+    btn_route: "Directions (Maps / Waze)", lbl_name: "Your name *", lbl_phone: "Your WhatsApp / Phone *",
+    lbl_interest: "What are you interested in?", lbl_msg: "Tell us briefly what you need", btn_send: "Send request",
+    c_q1: "What are you looking for today?",
+    c_opt_fisio: "💆‍♀️ Relieve body pain (Physiotherapy)",
+    c_opt_retiro: "🌿 Disconnect in nature (Retreats)",
+    c_opt_prod: "🍯 Natural care at home",
+    c_opt_unsure: "✨ Not sure yet, guide me",
+    c_wa_cta: "Book / Ask via WhatsApp",
+    c_other: "See another option"
+  }
+};
+
+// ============================================================================
+// [HITO BLACES: SAFE_FETCH_CORS] Transport Adapter con Timeout e Idempotencia
+// ============================================================================
+async function transportGetPublic() {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const res = await fetch(API_URL + "?t=" + Date.now(), { method: "GET", redirect: "follow", signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error("HTTP_" + res.status);
+    const json = await res.json();
+    if (json && json.ok && json.data) return json.data;
+    throw new Error("INVALID_PAYLOAD");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function transportPostLead(payload, requestId) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 10000);
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "REGISTRAR_LEAD", requestId: requestId, payload: payload }),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    const json = await res.json();
+    return { status: json.ok ? "CONFIRMED" : "REJECTED", data: json };
+  } catch (err) {
+    // Nunca simular éxito si hay error opaco de CORS o timeout
+    return { status: "UNCONFIRMED", error: err.message };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ============================================================================
+// INICIALIZACIÓN Y RENDERIZADO
+// ============================================================================
+document.addEventListener("DOMContentLoaded", async () => {
+  renderConciergeStep1();
+  setupEvents();
+  try {
+    const data = await transportGetPublic();
+    siteData = data;
+    aplicarConfig();
+    renderRetiros();
+    renderFisio();
+    renderProductos();
+    renderGaleriaYResenas();
+    renderConciergeStep1();
+  } catch (err) {
+    console.warn("Cargando en modo respaldo local:", err);
+  }
 });
 
-async function cargarDatos() {
-  const loadingEl = document.getElementById("loading");
-  try {
-    const res = await fetch(API_URL, { method: "GET", redirect: "follow" });
-    const data = await res.json();
+function setupEvents() {
+  document.getElementById("btnLang").addEventListener("click", () => {
+    lang = lang === "es" ? "en" : "es";
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.dataset.i18n;
+      if (DICT[lang][k]) el.textContent = DICT[lang][k];
+    });
+    renderConciergeStep1();
+    renderRetiros();
+    renderFisio();
+    renderProductos();
+  });
 
-    if (data.error) {
-      throw new Error(data.mensaje || "Error en payload de API");
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      fisioFilter = btn.dataset.filter;
+      renderFisio();
+    });
+  });
+
+  document.getElementById("btnConciergeReset").addEventListener("click", renderConciergeStep1);
+
+  document.getElementById("btnHelpPublic").addEventListener("click", () => {
+    openPubModal(lang === "es" ? "Ayuda Express" : "Express Help", `
+      <p style="margin-bottom:10px;"><strong>1. Qué haces:</strong> Eliges una opción en la Guía de Bienestar o exploras los servicios.</p>
+      <p style="margin-bottom:10px;"><strong>2. Qué pasa:</strong> Te mostramos tarifas reales, fechas disponibles y planes recomendados.</p>
+      <p><strong>3. Qué sigue:</strong> Tocas el botón de WhatsApp para conversar directo con Blanca Esther sin intermediarios.</p>
+    `);
+  });
+
+  document.getElementById("btnAboutFactoryPub").addEventListener("click", () => {
+    openPubModal("BlaCes Project Technologies", `
+      <div class="factory-zone" style="background:var(--factory-fondo);padding:14px;border-radius:12px;">
+        <p style="margin-bottom:8px;"><strong>Villa San Rafael v2.0</strong> — Ingeniería Web Autónoma.</p>
+        <p style="font-size:0.88rem;color:#444;margin-bottom:10px;">Desarrollado bajo arquitectura Free-First (GitHub Pages + Google Apps Script + Google Sheets + Drive) para autonomía operativa total.</p>
+        <p style="font-size:0.8rem;color:#595959;">Privacidad: No vendemos datos ni usamos rastreadores publicitarios.</p>
+      </div>
+    `);
+  });
+
+  document.getElementById("btnClosePubModal").addEventListener("click", closePubModal);
+
+  // Envío formulario contacto
+  document.getElementById("formContacto").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("btnSendContact");
+    const statusEl = document.getElementById("contactStatus");
+    const payload = {
+      nombre: document.getElementById("cNombre").value.trim(),
+      telefono: document.getElementById("cTel").value.trim(),
+      interes: document.getElementById("cInteres").value,
+      mensaje: document.getElementById("cMsg").value.trim()
+    };
+    btn.disabled = true;
+    statusEl.textContent = lang === "es" ? "Enviando solicitud..." : "Sending request...";
+
+    const reqId = "WEB-" + Date.now();
+    const res = await transportPostLead(payload, reqId);
+    btn.disabled = false;
+
+    if (res.status === "CONFIRMED") {
+      statusEl.style.color = "#1E6B3A";
+      statusEl.textContent = lang === "es"
+        ? "✓ Solicitud recibida. También puedes escribirnos por WhatsApp para atención inmediata."
+        : "✓ Request received. You can also message us on WhatsApp for immediate assistance.";
+      e.target.reset();
+    } else {
+      statusEl.style.color = "#B3261E";
+      statusEl.innerHTML = (lang === "es"
+        ? "RESULTADO NO CONFIRMADO por señal de red. "
+        : "RESULT UNCONFIRMED due to network signal. ") +
+        `<a href="${buildWaUrl(`Hola Blanca, soy ${payload.nombre}. Me interesa: ${payload.interes}. ${payload.mensaje}`)}" target="_blank" style="color:#0B7A3B;font-weight:700;">Abrir WhatsApp directo →</a>`;
     }
-
-    siteConfig = data.CONFIG || {};
-    aplicarConfiguracion(siteConfig);
-
-    allServicios = data.SERVICIOS || [];
-    renderServicios(allServicios);
-
-    renderExperiencias(data.EXPERIENCIAS || []);
-    renderEspecialista(data.ESPECIALISTAS || []);
-    renderProductos(data.PRODUCTOS || []);
-    
-    // Galería con fallback local controlado
-    allGaleria = (data.GALERIA && data.GALERIA.length > 0) ? data.GALERIA : [
-      { URL_Recurso: "assets/Imagenes/galeria-rio.jpg", Titulo: "Sendero y aguas vivas en El Pomo", Categoria: "naturaleza" },
-      { URL_Recurso: "assets/Imagenes/galeria-huerta.jpg", Titulo: "Cultivo y plantas medicinales", Categoria: "naturaleza" },
-      { URL_Recurso: "assets/Imagenes/galeria-almuerzo.jpg", Titulo: "Alimentación consciente de la casa", Categoria: "encuentros" },
-      { URL_Recurso: "assets/Imagenes/hero-bg.jpg", Titulo: "Vista panorámica al atardecer", Categoria: "paisajes" }
-    ];
-    renderGaleria(allGaleria);
-
-    renderResenas(data.RESENAS || []);
-
-    if (loadingEl) loadingEl.style.display = "none";
-  } catch (error) {
-    console.error("Fallo al sincronizar datos:", error);
-    if (loadingEl) {
-      loadingEl.innerHTML = `<p class="text-center" style="color:#777; padding:1.5rem;">Atención en línea disponible directamente a través de nuestro WhatsApp oficial.</p>`;
-    }
-  }
+  });
 }
 
-function formatearHora(val) {
-  if (!val) return "";
-  const str = String(val).trim();
-  if (str.includes("T")) {
-    const d = new Date(str);
-    if (!isNaN(d.getTime())) {
-      let h = d.getUTCHours();
-      let m = d.getUTCMinutes();
-      m = Math.round(m / 15) * 15;
-      if (m === 60) { h += 1; m = 0; }
-      const ampm = h >= 12 ? 'PM' : 'AM';
-      h = h % 12;
-      h = h ? h : 12;
-      return `${h}:${m < 10 ? '0' + m : m} ${ampm}`;
+function aplicarConfig() {
+  const c = siteData.config || {};
+  if (c.titulo_sitio) {
+    document.getElementById("navBrandTitle").textContent = c.titulo_sitio;
+    document.getElementById("heroTitle").textContent = c.titulo_sitio;
+  }
+  if (c.mensaje_bienvenida) document.getElementById("heroSub").textContent = c.mensaje_bienvenida;
+  if (c.subtitulo_social) document.getElementById("heroBadge").textContent = c.subtitulo_social;
+  if (c.ubicacion) document.getElementById("txtUbicacion").textContent = c.ubicacion;
+  if (c.url_mapa_embed) document.getElementById("mapIframe").src = c.url_mapa_embed;
+
+  const routeUrl = (c.waze_maps_link || "").replace(/^\[+/, "").replace(/\]+$/, "") || "https://maps.google.com/?q=3.6383084,-76.191293";
+  document.getElementById("btnMapsLink").href = routeUrl;
+
+  const waDefault = buildWaUrl("Hola Blanca Esther, vengo desde la página de Villa San Rafael y quisiera información.");
+  document.getElementById("btnWaDirect").href = waDefault;
+  document.getElementById("waFloatBtn").href = waDefault;
+}
+
+// ============================================================================
+// [HITO BLACES: AGENTE_CONCIERGE] Guía de Bienestar en 3 Pasos
+// ============================================================================
+function renderConciergeStep1() {
+  document.getElementById("btnConciergeReset").style.display = "none";
+  const t = DICT[lang];
+  document.getElementById("conciergeBody").innerHTML = `
+    <h2 class="concierge-title">${t.c_q1}</h2>
+    <div class="concierge-grid">
+      <button type="button" class="choice-btn" onclick="runConciergeRoute('fisio')">${t.c_opt_fisio}</button>
+      <button type="button" class="choice-btn" onclick="runConciergeRoute('retiro')">${t.c_opt_retiro}</button>
+      <button type="button" class="choice-btn" onclick="runConciergeRoute('producto')">${t.c_opt_prod}</button>
+      <button type="button" class="choice-btn" onclick="runConciergeRoute('unsure')">${t.c_opt_unsure}</button>
+    </div>
+  `;
+}
+
+function runConciergeRoute(route) {
+  document.getElementById("btnConciergeReset").style.display = "inline-block";
+  const t = DICT[lang];
+  let title = "", desc = "", price = "", waText = "", altRoute = "fisio";
+
+  if (route === "retiro" || route === "unsure") {
+    const abierto = (siteData.experiencias || []).find(x => String(x.Estado || "").toLowerCase() !== "agotado");
+    if (abierto) {
+      title = abierto.Nombre_Retiro;
+      desc  = abierto.Descripcion_Corta || "Jornada integral de descanso, alimentación consciente y conexión natural.";
+      price = "$" + Number(abierto.Valor_Total || 0).toLocaleString("es-CO") + " COP";
+      waText = lang === "es"
+        ? `Hola Blanca Esther, la Guía de Bienestar me recomendó "${title}" y me gustaría reservar.`
+        : `Hello Blanca Esther, the Wellness Guide recommended "${title}" and I would like to book.`;
+      altRoute = "fisio";
+    } else {
+      route = "fisio"; // Fallback automático si no hay retiros abiertos
     }
   }
-  return str;
+
+  if (route === "fisio") {
+    const plan = (siteData.planes || [])[0];
+    title = plan ? plan.Nombre_Plan : "Valoración y Sesión de Fisioterapia";
+    desc  = plan ? plan.Descripcion_General : "Atención personalizada enfocada en aliviar dolor, mejorar movilidad y recuperar tu bienestar.";
+    price = plan ? ("$" + Number(plan.Valor_Plan || 0).toLocaleString("es-CO") + " COP") : "";
+    waText = lang === "es"
+      ? `Hola Blanca Esther, quisiera agendar una valoración de "${title}" en Villa San Rafael.`
+      : `Hello Blanca Esther, I would like to schedule an assessment for "${title}" at Villa San Rafael.`;
+    altRoute = "producto";
+  }
+
+  if (route === "producto") {
+    const prod = (siteData.productos || [])[0];
+    title = prod ? prod.Nombre_Producto : "Línea Natural Villa San Rafael";
+    desc  = prod ? prod.Beneficio_Clave : "Productos artesanales naturales elaborados con cuidado para tu salud diaria.";
+    price = prod ? ("$" + Number(prod.Precio || 0).toLocaleString("es-CO") + " COP") : "";
+    waText = lang === "es"
+      ? `Hola Blanca Esther, me interesa adquirir "${title}" de Villa San Rafael.`
+      : `Hello Blanca Esther, I am interested in purchasing "${title}" from Villa San Rafael.`;
+    altRoute = "retiro";
+  }
+
+  // Registro silencioso no bloqueante del interés en LEADS_CONTACTO
+  transportPostLead({ nombre: "Guía Concierge", telefono: "Pendiente WA", interes: title, mensaje: "Ruta: " + route }, "CONC-" + Date.now());
+
+  document.getElementById("conciergeBody").innerHTML = `
+    <p style="font-size:0.82rem;font-weight:700;color:var(--terracota-text);margin-bottom:4px;">
+      ${lang === "es" ? "RECOMENDACIÓN PARA TI" : "RECOMMENDED FOR YOU"}
+    </p>
+    <h3 class="concierge-title" style="margin-bottom:6px;">${esc(title)}</h3>
+    ${price ? `<p style="font-weight:700;color:var(--primary);margin-bottom:8px;">${esc(price)}</p>` : ""}
+    <p style="font-size:0.94rem;color:var(--text-muted);margin-bottom:16px;">${esc(desc)}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a class="btn btn-wa" href="${buildWaUrl(waText)}" target="_blank" rel="noopener" style="flex:2;">${t.c_wa_cta}</a>
+      <button type="button" class="btn btn-outline" onclick="runConciergeRoute('${altRoute}')" style="flex:1;">${t.c_other}</button>
+    </div>
+  `;
 }
 
-function formatearFecha(val) {
-  if (!val) return "";
-  const str = String(val).trim();
-  if (str.includes("T")) {
-    const d = new Date(str);
-    if (!isNaN(d.getTime())) {
-      return d.toLocaleDateString("es-CO", { day: 'numeric', month: 'short', year: 'numeric' });
-    }
-  }
-  return str;
-}
-
-function obtenerIniciales(nombre) {
-  if (!nombre) return "VR";
-  const partes = nombre.trim().split(" ");
-  if (partes.length === 1) return partes[0].substring(0, 2).toUpperCase();
-  return (partes[0][0] + partes[1][0]).toUpperCase();
-}
-
-function aplicarConfiguracion(cfg) {
-  const numWhatsApp = cfg.whatsapp_numero || "573158272120";
-  const numVisible = cfg.whatsapp_texto_visible || "(+57) 315 827 2120";
-  const baseWaUrl = `https://wa.me/${numWhatsApp}?text=`;
-
-  if (cfg.titulo_sitio) document.title = cfg.titulo_sitio;
-  
-  const siteTitleEl = document.getElementById("site-title");
-  if (siteTitleEl && cfg.titulo_sitio) siteTitleEl.innerText = cfg.titulo_sitio;
-
-  const welcomeEl = document.getElementById("hero-welcome");
-  if (welcomeEl && cfg.mensaje_bienvenida) welcomeEl.innerText = cfg.mensaje_bienvenida;
-
-  const socialProofEl = document.getElementById("hero-social-proof");
-  if (socialProofEl && cfg.subtitulo_social) socialProofEl.innerText = cfg.subtitulo_social;
-
-  const locEl = document.getElementById("site-location");
-  if (locEl && cfg.ubicacion) locEl.innerText = `📍 ${cfg.ubicacion}`;
-
-  const btnWaFloat = document.getElementById("btn-wa-float");
-  if (btnWaFloat) {
-    btnWaFloat.href = `${baseWaUrl}${encodeURIComponent("¡Hola! Deseo recibir información sobre las experiencias y servicios en Villa San Rafael.")}`;
-  }
-
-  const footerWaNum = document.getElementById("footer-wa-number");
-  const footerWaLink = document.getElementById("footer-wa-link");
-  if (footerWaNum) footerWaNum.innerText = numVisible;
-  if (footerWaLink) footerWaLink.href = `${baseWaUrl}${encodeURIComponent("¡Hola! Me gustaría comunicarme con Villa San Rafael.")}`;
-
-  const mapIframe = document.getElementById("mapa-iframe");
-  if (mapIframe && cfg.url_mapa_embed) {
-    mapIframe.src = cfg.url_mapa_embed;
-  }
-
-  const btnWaze = document.getElementById("btn-waze");
-  if (btnWaze && cfg.waze_maps_link) {
-    btnWaze.href = cfg.waze_maps_link;
-  }
-}
-
-// 1. Retiros Femeninos (Consume exp.Drive_URL_Imagen de la API)
-function renderExperiencias(items) {
-  const container = document.getElementById("experiencias-container");
-  if (!container) return;
-
-  const activas = items.filter(it => it.Estado && it.Estado.toString().toLowerCase() !== "oculto");
-  if (activas.length === 0) {
-    container.innerHTML = `<p class="text-center" style="grid-column: 1/-1; color:#777;">Próximamente anunciaremos nuevas fechas de retiros.</p>`;
-    return;
-  }
-
-  container.innerHTML = activas.map(exp => {
-    let itinerarioHtml = "";
-    if (exp.itinerario && exp.itinerario.length > 0) {
-      itinerarioHtml = `
-        <div class="itinerario-abierto-box">
-          <h4>Itinerario Programado de la Jornada</h4>
-          <ul class="iti-timeline">
-            ${exp.itinerario.map(it => `
-              <li class="iti-item">
-                <span class="iti-badge-hora">${formatearHora(it.Hora_Inicio)} - ${formatearHora(it.Hora_Fin)}</span>
-                <div class="iti-text">
-                  <strong>${it.Titulo_Jornada || ''}</strong>
-                  <p>${it.Descripcion_Actividad || ''}</p>
-                </div>
-              </li>
-            `).join("")}
-          </ul>
-        </div>
-      `;
-    }
-
-    // Prioriza imagen de Sheets / API, con fallback local
-    const imagenRetiro = exp.Drive_URL_Imagen || "assets/Imagenes/retiro-pomo.jpg";
-
+// ============================================================================
+// RENDERIZADO DE SECCIONES CON FALLBACK MULTIMEDIA
+// ============================================================================
+function renderRetiros() {
+  const cont = document.getElementById("gridRetiros");
+  const list = siteData.experiencias || [];
+  if (!list.length) { cont.innerHTML = "<p>Próximamente nuevas fechas de retiros y pasadías.</p>"; return; }
+  cont.innerHTML = list.map(r => {
+    const img = resolverImagen(r.Drive_URL_Imagen, "assets/Imagenes/retiro-pomo.jpg");
+    const wa  = buildWaUrl(`Hola Blanca, quiero información sobre ${r.Nombre_Retiro}`);
     return `
-      <article class="card-experiencia-destacada">
-        <div class="exp-foto-wrapper">
-          <img src="${imagenRetiro}" alt="${exp.Nombre_Retiro}" onerror="this.onerror=null; this.src='assets/Imagenes/hero-bg.jpg';" loading="lazy">
-        </div>
+      <article class="card">
+        <img class="card-img" src="${img}" alt="${esc(r.Nombre_Retiro)}" loading="lazy">
         <div class="card-body">
-          <span class="badge ${exp.Estado.toLowerCase() === 'abierta' ? 'badge-success' : 'badge-warning'}">${exp.Estado}</span>
-          <h3>${exp.Nombre_Retiro}</h3>
-          <p class="meta">📅 <strong>${formatearFecha(exp.Fecha_Inicio)}</strong> | 👥 Quedan pocos cupos (Máx ${exp.Cupo_Max || '10'})</p>
-          <p class="desc">${exp.Descripcion_Corta || ''}</p>
-          
-          ${itinerarioHtml}
-
-          <div class="card-footer">
-            <span class="price">${exp.Valor_Total ? `$${Number(exp.Valor_Total).toLocaleString('es-CO')}` : 'Consultar'}</span>
-            <button class="btn btn-primary" onclick="abrirModalRetiro('${exp.Nombre_Retiro}')">Consultar Cupo</button>
-          </div>
+          <div class="card-kicker">${esc(r.Tipo_Retiro || "Experiencia")} · ${esc(r.Estado || "Abierto")}</div>
+          <h3 class="card-title">${esc(r.Nombre_Retiro)}</h3>
+          <div class="card-price">$${Number(r.Valor_Total || 0).toLocaleString("es-CO")} COP</div>
+          <p class="card-text">${esc(r.Descripcion_Corta)}</p>
+          <a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener">Reservar cupo por WhatsApp</a>
         </div>
       </article>
     `;
   }).join("");
 }
 
-// 2. Fisioterapia Clínica (Sesiones anidadas mediante ID_Plan)
-function filtrarServicios(categoria) {
-  document.querySelectorAll("#servicios-tabs .tab-btn").forEach(btn => btn.classList.remove("active"));
-  if (window.event && window.event.target) window.event.target.classList.add("active");
+function renderFisio() {
+  const cont = document.getElementById("gridFisio");
+  const list = (siteData.planes || []).filter(p => fisioFilter === "Todos" || String(p.Modalidad || "").toLowerCase() === fisioFilter.toLowerCase());
+  cont.innerHTML = list.map(p => {
+    const wa = buildWaUrl(`Hola Blanca, me interesa el plan de fisioterapia: ${p.Nombre_Plan}`);
+    return `
+      <article class="card">
+        <img class="card-img" src="assets/Imagenes/fisioterapia.jpg" alt="${esc(p.Nombre_Plan)}" loading="lazy">
+        <div class="card-body">
+          <div class="card-kicker">${esc(p.Modalidad)} · ${esc(p.Total_Sesiones)} sesiones</div>
+          <h3 class="card-title">${esc(p.Nombre_Plan)}</h3>
+          <div class="card-price">$${Number(p.Valor_Plan || 0).toLocaleString("es-CO")} COP</div>
+          <p class="card-text">${esc(p.Descripcion_General)}</p>
+          <a class="btn btn-primary" href="${wa}" target="_blank" rel="noopener">Agendar valoración</a>
+        </div>
+      </article>
+    `;
+  }).join("");
 
-  if (categoria === 'todos') {
-    renderServicios(allServicios);
-  } else {
-    const filtrados = allServicios.filter(s => (s.Modalidad || '').toLowerCase() === categoria.toLowerCase());
-    renderServicios(filtrados);
+  const esps = siteData.especialistas || [];
+  if (esps.length) {
+    document.getElementById("boxEspecialistas").innerHTML = esps.map(e => `
+      <div class="card" style="flex-direction:row;align-items:center;padding:16px;gap:16px;flex-wrap:wrap;">
+        <img src="${resolverImagen(e.Foto_URL, "assets/Imagenes/blanca-perdomo.jpg")}" alt="${esc(e.Nombre)}" style="width:88px;height:88px;border-radius:50%;object-fit:cover;">
+        <div style="flex:1;min-width:220px;">
+          <div class="card-kicker">${esc(e.Titulo_Profesional)} · ${esc(e.Experiencia_Anos)} años de experiencia</div>
+          <h3 class="card-title" style="margin-bottom:4px;">${esc(e.Nombre)}</h3>
+          <p style="font-size:0.9rem;color:var(--text-muted);">${esc(e.Biografia_Corta)}</p>
+        </div>
+      </div>
+    `).join("");
   }
 }
 
-function renderServicios(items) {
-  const container = document.getElementById("servicios-container");
-  if (!container) return;
-
-  const visibles = items.filter(it => it.Estado && it.Estado.toString().toLowerCase() !== "oculto");
-  if (visibles.length === 0) {
-    container.innerHTML = `<p class="text-center" style="grid-column: 1/-1; color:#777; padding: 1.5rem;">No hay servicios en esta categoría.</p>`;
-    return;
-  }
-
-  container.innerHTML = visibles.map(srv => {
-    let sesionesHtml = "";
-    if (srv.sesiones && srv.sesiones.length > 0) {
-      sesionesHtml = `
-        <details class="acordeon-box">
-          <summary>Ver estructura de las ${srv.sesiones.length} sesiones ▸</summary>
-          <ul class="acordeon-lista">
-            ${srv.sesiones.map(ses => `
-              <li>
-                <strong>Sesión ${ses.Numero_Sesion}:</strong> ${ses.Tipo_Terapia} (${ses.Espacio} - ${ses.Duracion_Minutos}m)
-                ${ses.Enfoque_Sesion ? `<p style="font-size:0.8rem; color:#666;">${ses.Enfoque_Sesion}</p>` : ''}
-              </li>
-            `).join("")}
-          </ul>
-        </details>
-      `;
-    }
-
-    const planNombre = srv.Nombre_Plan || srv.Nombre_Servicio || 'Plan de Fisioterapia';
-    const totalSes = srv.Total_Sesiones || (srv.sesiones ? srv.sesiones.length : 1);
-    const etiquetaSesiones = totalSes === 1 ? '1 sesión' : `${totalSes} sesiones`;
-
+function renderProductos() {
+  const cont = document.getElementById("gridProductos");
+  const list = siteData.productos || [];
+  cont.innerHTML = list.map(p => {
+    const img = resolverImagen(p.URL_Imagen, "assets/Imagenes/mantequilla.jpg");
+    const wa  = buildWaUrl(`Hola Blanca, quiero pedir el producto: ${p.Nombre_Producto}`);
     return `
-      <div class="card-servicio-horizontal">
-        <div class="servicio-img-wrapper">
-          <img src="assets/Imagenes/fisioterapia.jpg" alt="${planNombre}" onerror="this.onerror=null; this.src='assets/Imagenes/hero-bg.jpg';" loading="lazy">
-        </div>
+      <article class="card">
+        <img class="card-img" src="${img}" alt="${esc(p.Nombre_Producto)}" loading="lazy">
         <div class="card-body">
-          <span class="badge badge-outline">${srv.Modalidad || 'Individual'} · ${etiquetaSesiones}</span>
-          <h3>${planNombre}</h3>
-          <p class="desc">${srv.Descripcion_General || 'Evaluación funcional, descompresión neuromuscular y terapia manual en camilla campestre.'}</p>
-          
-          <div class="card-mini-resena">
-            <strong>★★★★★</strong> “Mi molestia lumbar disminuyó notablemente desde la primera sesión con vista a las montañas.”
-          </div>
-
-          ${sesionesHtml}
-
-          <div class="card-footer">
-            <span class="price">${srv.Valor_Plan ? `$${Number(srv.Valor_Plan).toLocaleString('es-CO')}` : 'A convenir'}</span>
-            <button class="btn btn-secondary" onclick="abrirModalFisio('${planNombre}')">Agendar Valoración</button>
-          </div>
+          <div class="card-kicker">${esc(p.Presentacion)}</div>
+          <h3 class="card-title">${esc(p.Nombre_Producto)}</h3>
+          <div class="card-price">$${Number(p.Precio || 0).toLocaleString("es-CO")} COP</div>
+          <p class="card-text">${esc(p.Beneficio_Clave)}</p>
+          <a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener">Pedir por WhatsApp</a>
         </div>
-      </div>
+      </article>
     `;
   }).join("");
 }
 
-// 3. Especialista (Blanca Esther Perdomo)
-function renderEspecialista(lista) {
-  const container = document.getElementById("especialista-container");
-  if (!container) return;
-
-  const esp = lista.find(e => e.Estado && e.Estado.toString().toLowerCase() === "activo") || lista[0];
-  if (!esp) {
-    document.getElementById("especialista").style.display = "none";
-    return;
-  }
-
-  const tags = (esp.Especialidades || "").split("·").map(t => `<span class="tag">${t.trim()}</span>`).join("");
-  const fotoEsp = esp.Foto_URL || 'assets/Imagenes/blanca-perdomo.jpg';
-
-  container.innerHTML = `
-    <div class="especialista-avatar-wrapper">
-      <img src="${fotoEsp}" alt="${esp.Nombre}" class="especialista-foto" onerror="this.onerror=null; this.src='assets/Imagenes/hero-bg.jpg';" loading="lazy">
-    </div>
-    <div class="especialista-info">
-      <h3>${esp.Nombre}</h3>
-      <p class="titulo">${esp.Titulo_Profesional} · ${esp.Experiencia_Anos}</p>
-      <p class="bio">${esp.Biografia_Corta}</p>
-      <div class="especialista-tags">${tags}</div>
-    </div>
-  `;
-}
-
-// 4. Catálogo Botánico (Consume prod.URL_Imagen de la API)
-function renderProductos(items) {
-  const container = document.getElementById("productos-container");
-  if (!container) return;
-
-  const disponibles = items.filter(it => it.Disponibilidad && it.Disponibilidad.toString().toLowerCase() !== "oculto");
-  if (disponibles.length === 0) {
-    container.innerHTML = `<p class="text-center" style="grid-column: 1/-1; color:#777; padding:1.5rem;">Catálogo botánico en preparación.</p>`;
-    return;
-  }
-
-  container.innerHTML = disponibles.map(prod => {
-    const numWhatsApp = siteConfig.whatsapp_numero || "573158272120";
-    const msg = encodeURIComponent(`¡Hola! Deseo consultar disponibilidad del producto botánico "${prod.Nombre_Producto}" (${prod.Presentacion || ''}).`);
-    const waLink = `https://wa.me/${numWhatsApp}?text=${msg}`;
-    const fotoProd = prod.URL_Imagen || "assets/Imagenes/mantequilla.jpg";
-
-    return `
-      <div class="card-producto">
-        <div class="card-producto-img-box">
-          <img src="${fotoProd}" alt="${prod.Nombre_Producto}" onerror="this.onerror=null; this.src='assets/Imagenes/hero-bg.jpg';" loading="lazy">
-        </div>
-        <div class="card-body">
-          <h3>${prod.Nombre_Producto}</h3>
-          <p class="desc">${prod.Beneficio_Clave || ''}</p>
-          <p class="meta">🧴 Contenido: ${prod.Presentacion || '100g'}</p>
-          <div class="card-footer">
-            <span class="price">${prod.Precio ? `$${Number(prod.Precio).toLocaleString('es-CO')}` : 'Consultar'}</span>
-            <a href="${waLink}" target="_blank" rel="noopener" class="btn btn-primary">Pedir por WhatsApp</a>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-// 5. Galería Mosaico con Lightbox
-function filtrarGaleria(categoria) {
-  document.querySelectorAll("#galeria-tabs .tab-btn").forEach(btn => btn.classList.remove("active"));
-  if (window.event && window.event.target) window.event.target.classList.add("active");
-
-  if (categoria === 'todos') {
-    renderGaleria(allGaleria);
+function renderGaleriaYResenas() {
+  const gal = siteData.galeria || [];
+  const galBox = document.getElementById("gridGaleria");
+  if (gal.length) {
+    galBox.innerHTML = gal.map(g => `<img src="${resolverImagen(g.URL_Recurso, "assets/Imagenes/galeria-rio.jpg")}" alt="${esc(g.Titulo)}" loading="lazy">`).join("");
   } else {
-    const filtrados = allGaleria.filter(g => (g.Categoria || '').toLowerCase() === categoria.toLowerCase());
-    renderGaleria(filtrados);
+    galBox.innerHTML = ["galeria-rio.jpg", "galeria-huerta.jpg", "galeria-almuerzo.jpg"]
+      .map(f => `<img src="assets/Imagenes/${f}" alt="Villa San Rafael" loading="lazy">`).join("");
   }
-}
 
-function renderGaleria(items) {
-  const container = document.getElementById("galeria-container");
-  if (!container) return;
-
-  container.innerHTML = items.map(m => `
-    <div class="galeria-item" onclick="abrirLightbox('${m.URL_Recurso}', '${m.Titulo || 'Villa San Rafael'}')">
-      <img src="${m.URL_Recurso}" alt="${m.Titulo || ''}" loading="lazy">
-      <div class="galeria-overlay">
-        <span>${m.Titulo || 'Ver imagen'}</span>
-      </div>
-    </div>
+  const res = siteData.resenas || [];
+  document.getElementById("gridResenas").innerHTML = res.map(r => `
+    <article class="card" style="padding:18px;">
+      <div class="card-kicker">${"★".repeat(Number(r.Calificacion || 5))} · ${esc(r.Servicio_Tomado)}</div>
+      <p class="card-text" style="font-style:italic;">"${esc(r.Testimonio)}"</p>
+      <div style="font-weight:700;font-size:0.9rem;color:var(--primary);">${esc(r.Nombre_Cliente)} · <span style="font-weight:400;color:var(--text-muted);">${esc(r.Rol_Ciudad)}</span></div>
+    </article>
   `).join("");
 }
 
-function abrirLightbox(src, caption) {
-  document.getElementById("lightbox-img").src = src;
-  document.getElementById("lightbox-caption").innerText = caption;
-  document.getElementById("modal-lightbox").style.display = "flex";
-}
-
-function cerrarLightbox() {
-  document.getElementById("modal-lightbox").style.display = "none";
-}
-
-// 6. Reseñas
-function renderResenas(items) {
-  const container = document.getElementById("resenas-container");
-  if (!container) return;
-
-  const activas = items.filter(it => it.Estado && it.Estado.toString().toLowerCase() === "activo");
-  if (activas.length === 0) {
-    document.getElementById("resenas").style.display = "none";
-    return;
+function resolverImagen(url, fallback) {
+  if (!url) return fallback;
+  const s = String(url).trim();
+  const match = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/id=([a-zA-Z0-9_-]+)/);
+  if (match && s.indexOf("drive.google.com") !== -1) {
+    return "https://lh3.googleusercontent.com/d/" + match[1];
   }
-
-  container.innerHTML = activas.map(r => {
-    const numEstrellas = Math.min(5, Math.max(1, parseInt(r.Calificacion, 10) || 5));
-    const estrellas = "★".repeat(numEstrellas) + "☆".repeat(5 - numEstrellas);
-    const iniciales = obtenerIniciales(r.Nombre_Cliente);
-    const fechaLimpia = formatearFecha(r.Fecha);
-
-    const texto = r.Testimonio || "";
-    const partes = texto.split(".");
-    const titular = partes[0] ? partes[0] + "." : texto;
-    const cuerpo = partes.slice(1).join(".").trim();
-
-    return `
-      <div class="card-resena">
-        <div class="resena-meta-top">
-          <span class="resena-stars">${estrellas}</span>
-          ${fechaLimpia ? `<span class="resena-fecha">${fechaLimpia}</span>` : '<span class="resena-fecha">Reseña verificada</span>'}
-        </div>
-        <div class="resena-header">
-          <div class="resena-avatar-initials">${iniciales}</div>
-          <div>
-            <h4>${r.Nombre_Cliente}</h4>
-            <span class="resena-tag-servicio">${r.Servicio_Tomado || 'Experiencia'}</span>
-          </div>
-        </div>
-        <div class="resena-texto">
-          <strong>“${titular}”</strong>
-          ${cuerpo ? `<p>${cuerpo}</p>` : ''}
-        </div>
-      </div>
-    `;
-  }).join("");
+  return s;
 }
 
-// Control de Modales Adaptados
-function abrirModalRetiro(nombreRetiro) {
-  document.getElementById("retiro-interes").value = nombreRetiro;
-  document.getElementById("modal-retiro-title").innerText = `Consultar Cupo: ${nombreRetiro}`;
-  document.getElementById("modal-retiro").style.display = "flex";
+function buildWaUrl(mensaje) {
+  const num = String((siteData.config && siteData.config.whatsapp_numero) || "573158272120").replace(/\D/g, "");
+  return `https://wa.me/${num}?text=${encodeURIComponent(mensaje)}`;
 }
 
-function abrirModalFisio(nombrePlan) {
-  document.getElementById("fisio-interes").value = nombrePlan;
-  document.getElementById("modal-fisio-title").innerText = `Agendar: ${nombrePlan}`;
-  document.getElementById("modal-fisio").style.display = "flex";
+function openPubModal(title, html) {
+  document.getElementById("pubModalTitle").textContent = title;
+  document.getElementById("pubModalBody").innerHTML = html;
+  document.getElementById("publicModal").classList.add("open");
+}
+function closePubModal() {
+  document.getElementById("publicModal").classList.remove("open");
 }
 
-function cerrarModales() {
-  document.getElementById("modal-retiro").style.display = "none";
-  document.getElementById("modal-fisio").style.display = "none";
-  document.getElementById("modal-video").style.display = "none";
-}
-
-function setupFormEvents() {
-  const formRetiro = document.getElementById("form-retiro");
-  if (formRetiro) {
-    formRetiro.onsubmit = async (e) => {
-      e.preventDefault();
-      const nombre = document.getElementById("retiro-nombre").value;
-      const tel = document.getElementById("retiro-tel").value;
-      const cupos = document.getElementById("retiro-cupos").value;
-      const interes = document.getElementById("retiro-interes").value;
-      const mensaje = document.getElementById("retiro-mensaje").value;
-
-      try {
-        await fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nombre, telefono: tel, interes: `Retiro: ${interes} (${cupos})`, mensaje })
-        });
-      } catch (err) {
-        console.warn("Fallo secundario al registrar lead:", err);
-      }
-
-      const numWhatsApp = siteConfig.whatsapp_numero || "573158272120";
-      const textoWa = encodeURIComponent(`¡Hola! Mi nombre es ${nombre}. Deseo consultar disponibilidad para el retiro *${interes}* para *${cupos}*. Mi teléfono es ${tel}.${mensaje ? ' Nota: ' + mensaje : ''}`);
-      window.open(`https://wa.me/${numWhatsApp}?text=${textoWa}`, "_blank");
-
-      cerrarModales();
-      formRetiro.reset();
-    };
-  }
-
-  const formFisio = document.getElementById("form-fisio");
-  if (formFisio) {
-    formFisio.onsubmit = async (e) => {
-      e.preventDefault();
-      const nombre = document.getElementById("fisio-nombre").value;
-      const tel = document.getElementById("fisio-tel").value;
-      const horario = document.getElementById("fisio-horario").value;
-      const interes = document.getElementById("fisio-interes").value;
-      const mensaje = document.getElementById("fisio-mensaje").value;
-
-      try {
-        await fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nombre, telefono: tel, interes: `Fisio: ${interes} (${horario})`, mensaje })
-        });
-      } catch (err) {
-        console.warn("Fallo secundario al registrar lead:", err);
-      }
-
-      const numWhatsApp = siteConfig.whatsapp_numero || "573158272120";
-      const textoWa = encodeURIComponent(`¡Hola! Mi nombre es ${nombre}. Deseo agendar una valoración para *${interes}* con preferencia horaria: *${horario}*. Mi contacto es ${tel}.${mensaje ? ' Motivo: ' + mensaje : ''}`);
-      window.open(`https://wa.me/${numWhatsApp}?text=${textoWa}`, "_blank");
-
-      cerrarModales();
-      formFisio.reset();
-    };
-  }
-}
-
-function setupVideoModal() {
-  const modalVideo = document.getElementById("modal-video");
-  const btnClose = document.getElementById("btn-close-video");
-  const videoPlayer = document.getElementById("video-player");
-  const btnOpen = document.getElementById("btn-open-video");
-
-  if (btnOpen) {
-    btnOpen.onclick = () => {
-      modalVideo.style.display = "flex";
-      videoPlayer.play().catch(e => console.log("Interacción requerida para reproducción"));
-    };
-  }
-
-  if (btnClose) {
-    btnClose.onclick = () => {
-      videoPlayer.pause();
-      videoPlayer.currentTime = 0;
-      modalVideo.style.display = "none";
-    };
-  }
-
-  if (modalVideo) {
-    modalVideo.onclick = (e) => {
-      if (e.target === modalVideo) {
-        videoPlayer.pause();
-        videoPlayer.currentTime = 0;
-        modalVideo.style.display = "none";
-      }
-    };
-  }
+function esc(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }

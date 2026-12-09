@@ -2,347 +2,163 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Villa San Rafael en El Pomo, Valle del Cauca. Fisioterapia funcional, retiros de reconexión femenina y cosmética botánica artesanal.">
-  <title>Villa San Rafael - Salud, Descanso & Reconexión</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Villa San Rafael · Refugio de Bienestar y Fisioterapia</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  <!-- Navegación Fija Superior -->
-  <nav class="nav-bar">
-    <div class="nav-container">
-      <a href="#" class="nav-brand">Villa San Rafael</a>
-      <div class="nav-links">
-        <a href="#rutas-experiencia">Rutas</a>
-        <a href="#experiencias">Retiros</a>
-        <a href="#servicios">Fisioterapia</a>
-        <a href="#especialista">Quién te Cuida</a>
-        <a href="#productos">Línea Botánica</a>
-        <a href="#galeria-momentos">Momentos</a>
-        <a href="#resenas">Reseñas</a>
-        <a href="#ubicacion">Cómo Llegar</a>
-      </div>
-    </div>
-  </nav>
-
-  <!-- Hero con Luz Natural -->
-  <header class="hero-section">
-    <div class="hero-overlay"></div>
-    <div class="container hero-content">
-      <div class="social-badge" id="hero-social-proof">
-        ★ 4.9 en Google & Experiencias · El Pomo, Valle del Cauca
-      </div>
-      <h1 id="site-title">Villa San Rafael</h1>
-      <p class="welcome-msg" id="hero-welcome">Un refugio de montaña para cuidar tu cuerpo, silenciar la mente y reconectar contigo.</p>
-      <p class="location" id="site-location">📍 Corregimiento El Pomo, a 5 min de Hacienda El Paraíso</p>
-      
-      <div class="hero-actions">
-        <a href="#rutas-experiencia" class="btn btn-hero">Elegir mi Experiencia</a>
-        <button id="btn-open-video" class="btn btn-outline-light">▶ Ver Video de Villa San Rafael</button>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#inicio" class="brand-title" id="navBrandTitle">Villa San Rafael</a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#retiros" data-i18n="nav_retiros">Retiros y Pasadías</a>
+        <a href="#fisioterapia" data-i18n="nav_fisio">Fisioterapia</a>
+        <a href="#productos" data-i18n="nav_prod">Productos</a>
+        <a href="#galeria" data-i18n="nav_gal">Galería</a>
+        <a href="#contacto" data-i18n="nav_contact">Ubicación y Contacto</a>
+      </nav>
+      <div class="header-controls">
+        <button type="button" class="pill-btn" id="btnLang" aria-label="Idioma">ES · EN</button>
+        <button type="button" class="pill-btn" id="btnHelpPublic" aria-label="Ayuda">?</button>
       </div>
     </div>
   </header>
 
-  <!-- Rutas Visuales (Above the Fold) -->
-  <section id="rutas-experiencia" class="section-rutas">
-    <div class="container">
-      <div class="rutas-header-wrapper text-center">
-        <span class="sub-pill">¿Qué buscas hoy para ti?</span>
-        <h2>Encuentra tu momento en la montaña</h2>
+  <!-- HERO + AGENTE CONCIERGE ABOVE THE FOLD -->
+  <section id="inicio" class="hero">
+    <div class="hero-inner">
+      <div class="social-badge" id="heroBadge">★ 4.9 en Google & Experiencias · El Pomo, Valle del Cauca</div>
+      <h1 id="heroTitle">Villa San Rafael</h1>
+      <p class="hero-sub" id="heroSub">Un refugio de montaña para cuidar tu cuerpo, silenciar la mente y reconectar contigo.</p>
+
+      <!-- AGENTE CONCIERGE GUIADO -->
+      <div class="concierge-card" id="conciergeBox" aria-live="polite">
+        <div class="concierge-head">
+          <span class="concierge-tag" data-i18n="concierge_tag">Guía de Bienestar</span>
+          <button type="button" class="pill-btn" id="btnConciergeReset" style="min-height:34px;font-size:0.78rem;display:none;" data-i18n="concierge_reset">Empezar de nuevo</button>
+        </div>
+        <div id="conciergeBody"></div>
       </div>
 
-      <div class="grid-rutas">
-        <article class="ruta-card">
-          <div class="ruta-img-box">
-            <img src="assets/Imagenes/retiro-pomo.jpg" alt="Retiro de Reconexión en El Pomo" class="ruta-img" onerror="this.onerror=null; this.src='assets/Imagenes/hero-bg.jpg'">
-            <span class="ruta-tag">Regálate un tiempo</span>
-          </div>
-          <div class="ruta-body">
-            <h3>Quiero regalarme un retiro</h3>
-            <p>Jornadas de un día para mujeres: sendero guiado al río, siembra, yoga suave y nutrición viva de la huerta.</p>
-            <div class="ruta-footer">
-              <span class="ruta-precio">Desde $130.000</span>
-              <a href="#experiencias" class="btn btn-primary">Ver Fechas</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="ruta-card">
-          <div class="ruta-img-box">
-            <img src="assets/Imagenes/fisioterapia.jpg" alt="Fisioterapia clínica y relajación al aire libre" class="ruta-img" onerror="this.onerror=null; this.src='assets/Imagenes/hero-bg.jpg'">
-            <span class="ruta-tag">Recupera tu vitalidad</span>
-          </div>
-          <div class="ruta-body">
-            <h3>Quiero cuidar mi cuerpo</h3>
-            <p>Fisioterapia clínica, descompresión postural y terapia manual individual en camilla al aire libre con vista al valle.</p>
-            <div class="ruta-footer">
-              <span class="ruta-precio">Desde $80.000</span>
-              <a href="#servicios" class="btn btn-secondary">Ver Terapias</a>
-            </div>
-          </div>
-        </article>
-
-        <article class="ruta-card">
-          <div class="ruta-img-box">
-            <img src="assets/Imagenes/mantequilla.jpg" alt="Cosmética y botánica natural artesanal" class="ruta-img" onerror="this.onerror=null; this.src='assets/Imagenes/hero-bg.jpg'">
-            <span class="ruta-tag">Bienestar en tu piel</span>
-          </div>
-          <div class="ruta-body">
-            <h3>Quiero cosmética botánica</h3>
-            <p>Línea artesanal <em>Despertando Mi Poder</em>: mantequillas y ungüentos con plantas cosechadas en la propia finca.</p>
-            <div class="ruta-footer">
-              <span class="ruta-precio">Desde $25.000</span>
-              <a href="#productos" class="btn btn-primary">Ver Catálogo</a>
-            </div>
-          </div>
-        </article>
-      </div>
+      <a href="#retiros" class="explore-skip" data-i18n="explore_skip">Prefiero explorar todo el catálogo por mi cuenta ↓</a>
     </div>
   </section>
 
-  <!-- Indicador de Carga -->
-  <div id="loading" class="container text-center">
-    <div class="spinner"></div>
-    <p>Conectando con las experiencias de Villa San Rafael...</p>
-  </div>
+  <!-- RETIROS Y PASADÍAS -->
+  <section id="retiros" class="section">
+    <div class="section-head">
+      <h2 data-i18n="sec_retiros_t">Retiros y Pasadías de Bienestar</h2>
+      <p data-i18n="sec_retiros_s">Jornadas guiadas en la montaña para respirar, soltar tensiones y renovar energía.</p>
+    </div>
+    <div id="gridRetiros" class="cards-grid"></div>
+  </section>
 
-  <main>
-    <!-- 1. Retiros y Experiencias Femeninas -->
-    <section id="experiencias">
-      <div class="container">
-        <div class="section-header-inline">
-          <div>
-            <h2 class="section-title">Retiros de Reconexión Femenina</h2>
-            <p class="section-subtitle">Fechas programadas para grupos reducidos en El Pomo</p>
-          </div>
-        </div>
-        <div id="experiencias-container" class="grid-experiencias"></div>
-      </div>
-    </section>
+  <!-- FISIOTERAPIA Y ESPECIALISTAS -->
+  <section id="fisioterapia" class="section">
+    <div class="section-head">
+      <h2 data-i18n="sec_fisio_t">Fisioterapia y Cuidado Corporal</h2>
+      <p data-i18n="sec_fisio_s">Atención terapéutica personalizada en un entorno natural de calma.</p>
+    </div>
+    <div class="filter-bar">
+      <button type="button" class="filter-btn active" data-filter="Todos" data-i18n="flt_all">Todos</button>
+      <button type="button" class="filter-btn" data-filter="Individual" data-i18n="flt_ind">Individuales</button>
+      <button type="button" class="filter-btn" data-filter="Grupal" data-i18n="flt_grp">Grupales</button>
+    </div>
+    <div id="gridFisio" class="cards-grid"></div>
+    <div id="boxEspecialistas" style="margin-top:32px;"></div>
+  </section>
 
-    <!-- 2. Fisioterapia y Terapias Clínicas -->
-    <section id="servicios">
-      <div class="container">
-        <div class="section-header-inline">
-          <div>
-            <h2 class="section-title">Salud & Fisioterapia Clínica</h2>
-            <p class="section-subtitle">Atención clínica personalizada guiada por Blanca Esther Perdomo</p>
-          </div>
-          <div class="tabs-container" id="servicios-tabs">
-            <button class="tab-btn active" onclick="filtrarServicios('todos')">Todos</button>
-            <button class="tab-btn" onclick="filtrarServicios('Individual')">Individuales</button>
-            <button class="tab-btn" onclick="filtrarServicios('Grupal')">Grupales</button>
-          </div>
-        </div>
-        <div id="servicios-container" class="grid-servicios-editorial"></div>
-      </div>
-    </section>
+  <!-- PRODUCTOS NATURALES -->
+  <section id="productos" class="section">
+    <div class="section-head">
+      <h2 data-i18n="sec_prod_t">Línea Botánica y Natural</h2>
+      <p data-i18n="sec_prod_s">Preparaciones artesanales seleccionadas para prolongar tu bienestar en casa.</p>
+    </div>
+    <div id="gridProductos" class="cards-grid"></div>
+  </section>
 
-    <!-- 3. Especialista / Quién te Cuida -->
-    <section id="especialista">
-      <div class="container">
-        <div id="especialista-container" class="especialista-card"></div>
-      </div>
-    </section>
+  <!-- GALERÍA Y RESEÑAS -->
+  <section id="galeria" class="section">
+    <div class="section-head">
+      <h2 data-i18n="sec_gal_t">Nuestro Espacio y Experiencias</h2>
+      <p id="txtUbicacion">Corregimiento El Pomo, a 5 min de Hacienda El Paraíso</p>
+    </div>
+    <div id="gridGaleria" class="gallery-grid"></div>
+    <div id="gridResenas" class="cards-grid" style="margin-top:32px;"></div>
+  </section>
 
-    <!-- 4. Tienda Botánica Artesanal -->
-    <section id="productos">
-      <div class="container">
-        <div class="section-header-inline">
-          <div>
-            <h2 class="section-title">Línea Botánica Artesanal</h2>
-            <p class="section-subtitle">Despertando Mi Poder — Fórmulas conscientes cultivadas en El Pomo</p>
-          </div>
-        </div>
-        <div id="productos-container" class="grid-productos"></div>
-      </div>
-    </section>
-
-    <!-- 5. Galería de Momentos -->
-    <section id="galeria-momentos">
-      <div class="container">
-        <div class="section-header-inline">
-          <div>
-            <h2 class="section-title">Momentos que se quedan contigo</h2>
-            <p class="section-subtitle">Retazos de calma, río, huerta y vida en Villa San Rafael</p>
-          </div>
-          <div class="tabs-container" id="galeria-tabs">
-            <button class="tab-btn active" onclick="filtrarGaleria('todos')">Todos</button>
-            <button class="tab-btn" onclick="filtrarGaleria('encuentros')">Encuentros</button>
-            <button class="tab-btn" onclick="filtrarGaleria('paisajes')">Paisajes</button>
-            <button class="tab-btn" onclick="filtrarGaleria('naturaleza')">Naturaleza</button>
-          </div>
-        </div>
-        <div id="galeria-container" class="grid-galeria-mosaico"></div>
-      </div>
-    </section>
-
-    <!-- 6. Reseñas y Testimonios -->
-    <section id="resenas">
-      <div class="container">
-        <div class="section-header-inline">
-          <div>
-            <h2 class="section-title">Historias de Alivio y Reconexión</h2>
-            <p class="section-subtitle">Experiencias de quienes han vivido el espacio en la montaña</p>
-          </div>
-          <div class="resenas-badge-resumen">
-            <span class="stars">★★★★★</span> <strong>4.9 / 5.0</strong>
-          </div>
-        </div>
-        <div id="resenas-container" class="grid-resenas"></div>
-      </div>
-    </section>
-
-    <!-- 7. Preguntas Frecuentes -->
-    <section id="faq">
-      <div class="container">
-        <h2 class="section-title text-center">Preguntas Frecuentes</h2>
-        <p class="section-subtitle text-center">Todo lo que necesitas saber antes de tu visita</p>
-        <div class="faq-accordion">
-          <details class="faq-item" open>
-            <summary>¿Necesito experiencia previa en yoga o meditación?</summary>
-            <p>No. Las actividades parten de la fisioterapia y el movimiento suave accesible, adaptándose a tu condición particular.</p>
-          </details>
-          <details class="faq-item">
-            <summary>¿Cómo es la carretera para llegar desde Cali o Palmira?</summary>
-            <p>La vía está pavimentada en su totalidad hasta la zona y cuenta con tramos de placa huella en óptimo estado. Es 100% transitable para cualquier automóvil particular.</p>
-          </details>
-          <details class="faq-item">
-            <summary>¿Qué debo llevar para un retiro de un día?</summary>
-            <p>Ropa cómoda para movimiento, zapatos deportivos con buen agarre para el sendero al río, gorra o sombrero, protector solar y una chaqueta liviana para el atardecer.</p>
-          </details>
-          <details class="faq-item">
-            <summary>¿Qué sucede si llueve el día del retiro?</summary>
-            <p>Disponemos de quiosco campestre cubierto con vista panorámica protegida. Las actividades de relajación e interior se disfrutan cómodamente bajo techo.</p>
-          </details>
+  <!-- UBICACIÓN Y CONTACTO -->
+  <section id="contacto" class="section">
+    <div class="section-head">
+      <h2 data-i18n="sec_cont_t">Visítanos o Escríbenos</h2>
+      <p data-i18n="sec_cont_s">Agenda tu valoración, reserva un cupo o solicita orientación personalizada.</p>
+    </div>
+    <div class="contact-layout">
+      <div class="card" style="padding:18px;">
+        <iframe id="mapIframe" class="map-frame" title="Mapa Villa San Rafael" loading="lazy"></iframe>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <a id="btnMapsLink" class="btn btn-outline" target="_blank" rel="noopener" style="flex:1;" data-i18n="btn_route">Cómo llegar (Maps / Waze)</a>
+          <a id="btnWaDirect" class="btn btn-wa" target="_blank" rel="noopener" style="flex:1;">WhatsApp Directo</a>
         </div>
       </div>
-    </section>
 
-    <!-- 8. Ubicación y Mapa -->
-    <section id="ubicacion">
-      <div class="container">
-        <h2 class="section-title text-center">¿Cómo Llegar?</h2>
-        <p class="section-subtitle text-center">Corregimiento El Pomo, a 5 minutos de la Hacienda El Paraíso</p>
-        <div class="map-wrapper">
-          <iframe id="mapa-iframe" src="https://maps.google.com/maps?q=3.6383084,-76.191293&hl=es&z=15&output=embed" width="100%" height="340" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
-          <div class="map-actions text-center">
-            <a id="btn-waze" href="https://www.google.com/maps/place/BlaCes+Project/@3.6383084,-76.1961639,17z/data=!3m1!4b1!4m6!3m5!1s0x8e39f751962dd407:0xdbc997bc18360ffb!8m2!3d3.6383031!4d-76.191293!16s%2Fg%2F11ryld6htp" target="_blank" rel="noopener" class="btn btn-secondary">Abrir ubicación en Google Maps / Waze</a>
-          </div>
+      <form id="formContacto" class="card" style="padding:20px;">
+        <div class="form-group">
+          <label for="cNombre" data-i18n="lbl_name">Tu nombre *</label>
+          <input type="text" id="cNombre" required>
         </div>
-      </div>
-    </section>
-  </main>
+        <div class="form-group">
+          <label for="cTel" data-i18n="lbl_phone">Tu WhatsApp / Teléfono *</label>
+          <input type="tel" id="cTel" required>
+        </div>
+        <div class="form-group">
+          <label for="cInteres" data-i18n="lbl_interest">¿Qué te interesa?</label>
+          <select id="cInteres">
+            <option value="Retiros y Pasadías">Retiros y Pasadías</option>
+            <option value="Fisioterapia">Fisioterapia</option>
+            <option value="Productos Naturales">Productos Naturales</option>
+            <option value="Consulta General">Consulta General</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cMsg" data-i18n="lbl_msg">Cuéntanos brevemente qué necesitas</label>
+          <textarea id="cMsg" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btnSendContact" data-i18n="btn_send">Enviar solicitud</button>
+        <p id="contactStatus" role="status" aria-live="polite" style="margin-top:10px;font-size:0.88rem;font-weight:600;"></p>
+      </form>
+    </div>
+  </section>
 
-  <!-- Botón WhatsApp Flotante -->
-  <a id="btn-wa-float" class="wa-float-btn" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
-    <span class="wa-icon">💬</span>
-    <span class="wa-text">¿Hablamos?</span>
+  <!-- BOTÓN FLOTANTE WHATSAPP -->
+  <a id="waFloatBtn" class="wa-float" target="_blank" rel="noopener" aria-label="Conversar por WhatsApp">
+    <span>WhatsApp</span>
   </a>
 
-  <!-- MODAL 1: Retiros de Reconexión -->
-  <div id="modal-retiro" class="modal-backdrop">
-    <div class="modal-window">
-      <button class="modal-close" onclick="cerrarModales()">&times;</button>
-      <h3 id="modal-retiro-title">Consultar Disponibilidad</h3>
-      <p class="modal-desc" id="modal-retiro-subtitle">Coordina tu cupo para esta experiencia en El Pomo.</p>
-      
-      <form id="form-retiro">
-        <input type="hidden" id="retiro-interes">
-        <div class="form-group">
-          <label for="retiro-nombre">¿Cómo te llamas? *</label>
-          <input type="text" id="retiro-nombre" required placeholder="Ej. Marcela Restrepo">
-        </div>
-        <div class="form-group">
-          <label for="retiro-tel">Número de WhatsApp *</label>
-          <input type="tel" id="retiro-tel" required placeholder="Ej. 315 123 4567">
-        </div>
-        <div class="form-group">
-          <label for="retiro-cupos">¿Cuántas personas desean asistir? *</label>
-          <select id="retiro-cupos" class="form-select">
-            <option value="1 persona">1 persona</option>
-            <option value="2 personas">2 personas</option>
-            <option value="3 a 5 personas">Grupo (3 a 5 personas)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="retiro-mensaje">¿Quieres contarnos algo? (Opcional)</label>
-          <textarea id="retiro-mensaje" rows="2" placeholder="Pregunta, necesidad o requerimiento especial"></textarea>
-        </div>
-        <p class="form-disclaimer">Al continuar podrás revisar el mensaje antes de enviarlo por WhatsApp. Esta solicitud no constituye una reserva confirmada.</p>
-        <button type="submit" class="btn btn-primary btn-block">Consultar Disponibilidad</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 2: Fisioterapia Clínica -->
-  <div id="modal-fisio" class="modal-backdrop">
-    <div class="modal-window">
-      <button class="modal-close" onclick="cerrarModales()">&times;</button>
-      <h3 id="modal-fisio-title">Agendar Valoración Terapéutica</h3>
-      <p class="modal-desc" id="modal-fisio-subtitle">Atención clínica personalizada en la montaña.</p>
-      
-      <form id="form-fisio">
-        <input type="hidden" id="fisio-interes">
-        <div class="form-group">
-          <label for="fisio-nombre">Nombre del paciente *</label>
-          <input type="text" id="fisio-nombre" required placeholder="Ej. Claudia Morales">
-        </div>
-        <div class="form-group">
-          <label for="fisio-tel">Número de WhatsApp *</label>
-          <input type="tel" id="fisio-tel" required placeholder="Ej. 311 987 6543">
-        </div>
-        <div class="form-group">
-          <label for="fisio-horario">Preferencia de atención</label>
-          <select id="fisio-horario" class="form-select">
-            <option value="Mañana (09:00 AM - 12:00 PM)">Jornada de la mañana</option>
-            <option value="Tarde (02:00 PM - 05:00 PM)">Jornada de la tarde</option>
-            <option value="Fin de semana">Fin de semana</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="fisio-mensaje">Motivo general de consulta (Opcional)</label>
-          <textarea id="fisio-mensaje" rows="2" placeholder="Ej. Dolor lumbar, rehabilitación o descarga postural"></textarea>
-        </div>
-        <p class="form-disclaimer">La valoración inicial permite establecer el plan adecuado antes de iniciar cualquier sesión.</p>
-        <button type="submit" class="btn btn-secondary btn-block">Solicitar Valoración</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 3: Video con Ruta Canónica en assets/Video/ y Poster -->
-  <div id="modal-video" class="modal-backdrop">
-    <div class="modal-window modal-video-window">
-      <button class="modal-close" id="btn-close-video" title="Cerrar video">&times;</button>
-      <div class="video-responsive">
-        <video id="video-player" controls playsinline preload="metadata" poster="assets/Imagenes/hero-bg.jpg">
-          <source src="assets/Video/PresentacionVillaSanRafael.mp4" type="video/mp4">
-          <p>Tu navegador no permite la reproducción directa. <a href="assets/Video/PresentacionVillaSanRafael.mp4" download>Descargar video aquí</a>.</p>
-        </video>
+  <!-- MODAL ACCESIBLE -->
+  <div id="publicModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pubModalTitle">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="pubModalTitle" style="font-family:var(--font-serif);font-size:1.5rem;color:var(--primary);"></h3>
+        <button type="button" class="pill-btn" id="btnClosePubModal" aria-label="Cerrar">✕</button>
       </div>
+      <div id="pubModalBody"></div>
     </div>
   </div>
 
-  <!-- MODAL 4: Lightbox para Galería -->
-  <div id="modal-lightbox" class="modal-backdrop" onclick="cerrarLightbox()">
-    <div class="lightbox-content">
-      <img id="lightbox-img" src="" alt="Ampliación Villa San Rafael">
-      <p id="lightbox-caption" class="lightbox-caption"></p>
-    </div>
-  </div>
-
-  <!-- Footer -->
-  <footer>
-    <div class="container footer-content">
-      <p class="brand">Villa San Rafael · Fisioterapia & Retiros en la Montaña</p>
-      <p class="contact-line">Atención y reservas: <a id="footer-wa-link" href="#" target="_blank" rel="noopener"><strong id="footer-wa-number">(+57) 315 827 2120</strong></a></p>
-      <p class="copy">© 2026 Villa San Rafael. Corregimiento El Pomo, Valle del Cauca, Colombia.</p>
-    </div>
+  <footer class="site-footer">
+    <p style="font-family:var(--font-serif);font-size:1.4rem;margin-bottom:6px;">Villa San Rafael</p>
+    <p style="font-size:0.9rem;opacity:0.9;">El Pomo · Valle del Cauca, Colombia</p>
   </footer>
+
+  <!-- SELLO MICRO BLACES PROJECT TECHNOLOGIES (AISLADO) -->
+  <div class="factory-bar factory-zone">
+    Plataforma Autónoma <strong>by BlaCes Project Technologies</strong> ·
+    <button type="button" id="btnAboutFactoryPub">Acerca de</button>
+  </div>
 
   <script src="app.js"></script>
 </body>
