@@ -197,6 +197,7 @@
     }
     .hidden { display: none !important; }
   </style>
+  <script src="image-governor.js"></script>
 </head>
 <body>
 
@@ -317,11 +318,25 @@
 
     // Llamada segura a GAS
     const API_URL = "https://script.google.com/macros/s/AKfycbwCuuCErgJuZnj5LPRI9TaJsESWqFCMrCb6SbZEB3um2oSJdKXgsDWz66QVt6E0McAAJg/exec";
-    async function callGAS(payload) {
+                async function callGAS(payload) {
       payload.token = sessionToken;
       payload.requestId = "REQ-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
       try {
-        const url = API_URL + "?payload=" + encodeURIComponent(JSON.stringify(payload));
+        if (payload.action === "ADMIN_UPLOAD_MEDIA") {
+          await fetch("https://script.google.com/macros/s/AKfycbwCuuCErgJuZnj5LPRI9TaJsESWqFCMrCb6SbZEB3um2oSJdKXgsDWz66QVt6E0McAAJg/exec", {
+            method: "POST", mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          await new Promise(r => setTimeout(r, 2500));
+          const check = await callGAS({ action: "ADMIN_GET_ALL" });
+          const gal = (check && check.data && check.data.GALERIA) || [];
+          const last = gal[gal.length - 1];
+          return last
+            ? { ok: true, mensaje_es: "Fotografía subida y optimizada", data: { url: last.URL_Recurso } }
+            : { ok: false, mensaje_es: "No se pudo verificar la subida de la foto." };
+        }
+        const url = "=" + encodeURIComponent(JSON.stringify(payload));
         const res = await fetch(url, { method: "GET", redirect: "follow" });
         const data = await res.json();
         if (data && data.codigo === "AUTH_REQUIRED") cerrarSesionLocal();
@@ -808,7 +823,14 @@
             </div>
           `;
         });
-        html += `<button type="submit" class="btn btn-primary">Guardar configuración</button></form>`;
+                html += `<button type="submit" class="btn btn-primary">Guardar configuración</button></form>`;
+        html += `
+          <form id="frmPass" class="card" style="margin-top:16px;">
+            <h3 style="font-family:var(--font-serif);color:var(--vsr-bosque);margin-bottom:10px;">Cambiar mi clave de acceso</h3>
+            <div class="field"><label for="inpNewPass">Nueva clave (mínimo 6 caracteres)</label><input type="password" id="inpNewPass" minlength="6" required placeholder="••••••••"></div>
+            <button type="submit" class="btn btn-outline" style="width:100%;">Actualizar clave</button>
+          </form>
+        `;
         cont.innerHTML = html;
         document.getElementById("frmConfig").addEventListener("submit", async (e) => {
           e.preventDefault();
@@ -816,6 +838,13 @@
           const res = await callGAS({ action: "ADMIN_SAVE_CONFIG", configMap: map });
           showToast(res.mensaje_es, res.ok);
           if (res.ok) await cargarDatosAdmin();
+        });
+        document.getElementById("frmPass").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const np = document.getElementById("inpNewPass").value.trim();
+          const res = await callGAS({ action: "ADMIN_CHANGE_PASSWORD", newPassword: np });
+          showToast(res.mensaje_es, res.ok);
+          if (res.ok) e.target.reset();
         });
       } else if (sub === "leads") {
         leads.slice().reverse().forEach(l => {
@@ -875,6 +904,13 @@
         closeModal();
         if (res.ok) await cargarDatosAdmin();
       });
+        document.getElementById("frmPass").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const np = document.getElementById("inpNewPass").value.trim();
+          const res = await callGAS({ action: "ADMIN_CHANGE_PASSWORD", newPassword: np });
+          showToast(res.mensaje_es, res.ok);
+          if (res.ok) e.target.reset();
+        });
     }
 
     function esc(str) {
@@ -889,4 +925,7 @@
   </script>
 </body>
 </html>
+
+
+
 
