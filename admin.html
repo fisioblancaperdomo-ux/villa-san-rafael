@@ -204,7 +204,7 @@
         </div>`;
     }
 
-        function buildVideoPickerHTML(currentUrl) {
+            function buildVideoPickerHTML(currentUrl) {
       return `
         <div class="photo-picker-box">
           <label style="display:block;font-size:0.85rem;font-weight:700;margin-bottom:8px;">Video de Presentación (Home)</label>
@@ -234,123 +234,18 @@
       };
       reader.readAsDataURL(f);
     }
-    function seleccionarFotoExistente(f, u, el) { document.getElementById("hid_" + f).value = u; const p = document.getElementById("prev_" + f); p.src = u; p.style.opacity = "1"; showToast("Foto seleccionada", true); }
-    function quitarFotoFormulario(f) { document.getElementById("hid_" + f).value = ""; const p = document.getElementById("prev_" + f); p.src = ""; p.style.opacity = "0.25"; showToast("Foto quitada. Pulsa guardar.", true); }
-
-    async function subirFotoDesdeFormulario(inp, f, tit, perfil) {
-      if (!inp.files || !inp.files[0]) return;
-      const btn = document.getElementById("btnUp_" + f), st = document.getElementById("stUp_" + f);
-      btn.disabled = true; st.textContent = "Ajustando encuadre y subiendo...";
-      try {
-        const proc = await procesarConGobiernoVisual(inp.files[0], perfil);
-        const res = await callGAS({ action: "ADMIN_UPLOAD_MEDIA", media: { titulo: tit, mimeType: "image/jpeg", base64Data: proc.base64, registrarEnGaleria: true } });
-        if (res.ok && res.data && res.data.url) {
-          document.getElementById("hid_" + f).value = res.data.url;
-          const p = document.getElementById("prev_" + f); p.src = res.data.url; p.style.opacity = "1";
-          st.textContent = proc.aviso; st.style.color = "#1E6B3A";
-        } else { st.textContent = res.mensaje_es; st.style.color = "#B3261E"; }
-      } finally { btn.disabled = false; }
-    }
-
-    function renderTab() {
-      const c = document.getElementById("tabContent");
-      if (currentTab === "retiros") renderRetiros(c);
-      else if (currentTab === "fisio") renderFisio(c);
-      else if (currentTab === "productos") renderProductos(c);
-      else if (currentTab === "fotos") renderFotos(c);
-      else if (currentTab === "ajustes") renderAjustes(c);
-    }
-
-    function renderRetiros(c) {
-      const list = dbCache.EXPERIENCIAS_ENCABEZADO || [];
-      let h = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><h2 style="font-family:var(--font-serif);color:var(--vsr-bosque);">Retiros y Pasadías</h2><button class="btn btn-primary" style="width:auto;" onclick="abrirFormExp()">+ Nuevo</button></div>`;
-      list.forEach(i => {
-        h += `<div class="card"><div class="card-top"><img class="thumb" src="${esc(i.Drive_URL_Imagen)}"><div style="flex:1;"><div style="font-weight:700;">${esc(i.Nombre_Retiro)}</div><div style="font-size:0.84rem;color:var(--vsr-terracota-texto);font-weight:600;">${esc(i.Tipo_Retiro)} · ${fmtMoneda(i.Valor_Total)} · Cupos: ${esc(i.Cupo_Max)}</div></div></div><div class="card-actions"><button class="btn btn-outline" onclick='abrirFormExp(${JSON.stringify(i).replace(/'/g,"&#39;")})'>Editar</button><button class="btn btn-secondary" onclick="confirmarDel('EXPERIENCIAS_ENCABEZADO','${esc(i.ID_Experiencia)}','${esc(i.Nombre_Retiro)}')">Eliminar</button></div></div>`;
-      });
-      c.innerHTML = h;
-    }
-
-    function abrirFormExp(i = {}) {
-      openModal(i.ID_Experiencia ? "Editar Experiencia" : "Nueva Experiencia", `
-        <form id="frmExp">
-          <input type="hidden" name="ID_Experiencia" value="${esc(i.ID_Experiencia||"")}">
-          <div class="field"><label>Nombre *</label><input name="Nombre_Retiro" required value="${esc(i.Nombre_Retiro||"")}"></div>
-          <div class="row-2">
-            <div class="field"><label>Tipo</label><select name="Tipo_Retiro"><option>Pasadía</option><option>Retiro</option></select></div>
-            <div class="field"><label>Valor Total (COP) *</label><input type="number" name="Valor_Total" required value="${parseNum(i.Valor_Total)}"></div>
-          </div>
-          <div class="row-2">
-            <div class="field"><label>Cupos</label><input type="number" name="Cupo_Max" value="${esc(i.Cupo_Max||12)}"></div>
-            <div class="field"><label>Estado</label><select name="Estado"><option>Abierto</option><option>Agotado</option><option>Oculto</option></select></div>
-          </div>
-          ${buildPhotoPickerHTML("Drive_URL_Imagen", i.Drive_URL_Imagen, i.Nombre_Retiro||"Retiro", "Foto de la experiencia", "card")}
-          <div class="field"><label>Descripción</label><textarea name="Descripcion_Corta">${esc(i.Descripcion_Corta||"")}</textarea></div>
-          <button type="submit" class="btn btn-primary">Publicar cambio</button>
-        </form>`);
-      document.getElementById("frmExp").addEventListener("submit", async e => { e.preventDefault(); await guardarReg("EXPERIENCIAS_ENCABEZADO", Object.fromEntries(new FormData(e.target).entries())); });
-    }
-
-    function renderFisio(c) {
-      const sub = subTabState.fisio;
-      let h = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><h2 style="font-family:var(--font-serif);color:var(--vsr-bosque);">Fisioterapia</h2><button class="btn btn-primary" style="width:auto;" onclick="${sub==='planes'?'abrirFormPlan()':'abrirFormEsp()'}">+ Nuevo</button></div>
-      <div class="subtabs"><button class="subtab ${sub==='planes'?'active':''}" onclick="subTabState.fisio='planes';renderTab()">Planes</button><button class="subtab ${sub==='esp'?'active':''}" onclick="subTabState.fisio='esp';renderTab()">Especialistas</button></div>`;
-      if (sub === "planes") {
-        (dbCache.SERVICIOS_PLANES||[]).forEach(p => { h += `<div class="card"><div style="font-weight:700;">${esc(p.Nombre_Plan)}</div><div style="font-size:0.84rem;color:var(--vsr-terracota-texto);">${esc(p.Modalidad)} · ${fmtMoneda(p.Valor_Plan)}</div><div class="card-actions"><button class="btn btn-outline" onclick='abrirFormPlan(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Editar</button><button class="btn btn-secondary" onclick="confirmarDel('SERVICIOS_PLANES','${esc(p.ID_Plan)}','${esc(p.Nombre_Plan)}')">Eliminar</button></div></div>`; });
-      } else {
-        (dbCache.ESPECIALISTAS||[]).forEach(e => { h += `<div class="card"><div class="card-top"><img class="thumb" src="${esc(e.Foto_URL)}"><div><div style="font-weight:700;">${esc(e.Nombre)}</div><div style="font-size:0.84rem;">${esc(e.Titulo_Profesional)}</div></div></div><div class="card-actions"><button class="btn btn-outline" onclick='abrirFormEsp(${JSON.stringify(e).replace(/'/g,"&#39;")})'>Editar</button></div></div>`; });
-      }
-      c.innerHTML = h;
-    }
-
-    function abrirFormPlan(i = {}) {
-      openModal("Plan Fisioterapia", `<form id="frmPlan"><input type="hidden" name="ID_Plan" value="${esc(i.ID_Plan||"")}"><div class="field"><label>Nombre *</label><input name="Nombre_Plan" required value="${esc(i.Nombre_Plan||"")}"></div><div class="row-2"><div class="field"><label>Modalidad</label><select name="Modalidad"><option>Individual</option><option>Grupal</option></select></div><div class="field"><label>Valor (COP)</label><input type="number" name="Valor_Plan" value="${parseNum(i.Valor_Plan)}"></div></div><div class="field"><label>Descripción</label><textarea name="Descripcion_General">${esc(i.Descripcion_General||"")}</textarea></div><button type="submit" class="btn btn-primary">Guardar</button></form>`);
-      document.getElementById("frmPlan").addEventListener("submit", async e => { e.preventDefault(); await guardarReg("SERVICIOS_PLANES", Object.fromEntries(new FormData(e.target).entries())); });
-    }
-
-    function abrirFormEsp(i = {}) {
-      openModal("Especialista", `<form id="frmEsp"><input type="hidden" name="ID_Especialista" value="${esc(i.ID_Especialista||"")}"><div class="field"><label>Nombre *</label><input name="Nombre" required value="${esc(i.Nombre||"")}"></div><div class="field"><label>Título</label><input name="Titulo_Profesional" value="${esc(i.Titulo_Profesional||"")}"></div>${buildPhotoPickerHTML("Foto_URL", i.Foto_URL, i.Nombre||"Especialista", "Foto de perfil (1:1)", "avatar")}<div class="field"><label>Biografía</label><textarea name="Biografia_Corta">${esc(i.Biografia_Corta||"")}</textarea></div><button type="submit" class="btn btn-primary">Guardar</button></form>`);
-      document.getElementById("frmEsp").addEventListener("submit", async e => { e.preventDefault(); await guardarReg("ESPECIALISTAS", Object.fromEntries(new FormData(e.target).entries())); });
-    }
-
-    function renderProductos(c) {
-      let h = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><h2 style="font-family:var(--font-serif);color:var(--vsr-bosque);">Productos</h2><button class="btn btn-primary" style="width:auto;" onclick="abrirFormProd()">+ Nuevo</button></div>`;
-      (dbCache.PRODUCTOS||[]).forEach(p => { h += `<div class="card"><div class="card-top"><img class="thumb" src="${esc(p.URL_Imagen)}"><div><div style="font-weight:700;">${esc(p.Nombre_Producto)}</div><div style="font-size:0.84rem;color:var(--vsr-terracota-texto);">${esc(p.Presentacion)} · ${fmtMoneda(p.Precio)}</div></div></div><div class="card-actions"><button class="btn btn-outline" onclick='abrirFormProd(${JSON.stringify(p).replace(/'/g,"&#39;")})'>Editar</button><button class="btn btn-secondary" onclick="confirmarDel('PRODUCTOS','${esc(p.ID_Producto)}','${esc(p.Nombre_Producto)}')">Eliminar</button></div></div>`; });
-      c.innerHTML = h;
-    }
-
-    function abrirFormProd(i = {}) {
-      openModal("Producto", `<form id="frmProd"><input type="hidden" name="ID_Producto" value="${esc(i.ID_Producto||"")}"><div class="field"><label>Nombre *</label><input name="Nombre_Producto" required value="${esc(i.Nombre_Producto||"")}"></div><div class="row-2"><div class="field"><label>Presentación</label><input name="Presentacion" value="${esc(i.Presentacion||"")}"></div><div class="field"><label>Precio (COP)</label><input type="number" name="Precio" value="${parseNum(i.Precio)}"></div></div>${buildPhotoPickerHTML("URL_Imagen", i.URL_Imagen, i.Nombre_Producto||"Producto", "Foto del producto", "card")}<div class="field"><label>Beneficio</label><textarea name="Beneficio_Clave">${esc(i.Beneficio_Clave||"")}</textarea></div><button type="submit" class="btn btn-primary">Guardar</button></form>`);
-      document.getElementById("frmProd").addEventListener("submit", async e => { e.preventDefault(); await guardarReg("PRODUCTOS", Object.fromEntries(new FormData(e.target).entries())); });
-    }
-
-    function renderFotos(c) {
-      const gal = dbCache.GALERIA || [];
-      let h = `<h2 style="font-family:var(--font-serif);color:var(--vsr-bosque);margin-bottom:12px;">Galería del Refugio</h2><div class="card"><div class="field"><label>Título de la foto</label><input id="inpFotoTitle" placeholder="Ej: Mirador"></div><div class="field"><input type="file" id="inpFile" accept="image/*"></div><button class="btn btn-primary" id="btnSubirFoto">Subir foto</button></div><div class="media-grid">`;
-      gal.forEach(m => { h += `<div class="media-item"><img src="${esc(m.URL_Recurso)}"><div style="padding:8px;"><div style="font-size:0.8rem;font-weight:600;margin-bottom:6px;">${esc(m.Titulo)}</div><button class="btn" style="width:100%;min-height:34px;font-size:0.78rem;background:#FDECEA;color:#B3261E;" onclick="confirmarDelFoto('${esc(m.ID_Media)}','${esc(m.URL_Recurso)}')">Eliminar</button></div></div>`; });
-      c.innerHTML = h + `</div>`;
-      document.getElementById("btnSubirFoto").addEventListener("click", async () => {
-        const f = document.getElementById("inpFile"); if (!f.files[0]) return showToast("Elige una foto primero", false);
-        const proc = await procesarConGobiernoVisual(f.files[0], "card");
-        const res = await callGAS({ action: "ADMIN_UPLOAD_MEDIA", media: { titulo: document.getElementById("inpFotoTitle").value || "Refugio", mimeType: "image/jpeg", base64Data: proc.base64, registrarEnGaleria: true } });
-        showToast(res.mensaje_es, res.ok); if (res.ok) await cargarDatosAdmin();
-      });
-    }
-
-    function confirmarDelFoto(id, url) {
-      openModal("Eliminar foto", `<p style="margin-bottom:14px;">¿Eliminar esta foto de la galería y Drive?</p><button class="btn btn-secondary" style="width:100%;" onclick="ejecutarDelFoto('${id}','${url}')">Sí, eliminar</button>`);
-    }
-    async function ejecutarDelFoto(id, url) { const res = await callGAS({ action: "ADMIN_DELETE_MEDIA", idMedia: id, urlRecurso: url }); showToast(res.mensaje_es, res.ok); closeModal(); if (res.ok) await cargarDatosAdmin(); }
 
     function renderAjustes(c) {
       const sub = subTabState.ajustes, leads = dbCache.LEADS_CONTACTO || [];
       let h = `<h2 style="font-family:var(--font-serif);color:var(--vsr-bosque);margin-bottom:12px;">Ajustes y Clave</h2>
-      <div class="subtabs"><button class="subtab ${sub==='config'?'active':''}" onclick="subTabState.ajustes='config';renderTab()">Portada, Textos y Clave</button><button class="subtab ${sub==='leads'?'active':''}" onclick="subTabState.ajustes='leads';renderTab()">Leads (${leads.length})</button></div>`;
+      <div class="subtabs"><button type="button" class="subtab ${sub==='config'?'active':''}" onclick="subTabState.ajustes='config';renderTab()">Portada, Textos y Clave</button><button type="button" class="subtab ${sub==='leads'?'active':''}" onclick="subTabState.ajustes='leads';renderTab()">Leads (${leads.length})</button></div>`;
       if (sub === "config") {
         const map = {}; (dbCache.CONFIG||[]).forEach(r => map[String(r.Clave).trim()] = r.Valor);
         h += `<form id="frmPass" class="card" style="border:2px solid var(--vsr-bosque);"><h3 style="font-family:var(--font-serif);color:var(--vsr-bosque);margin-bottom:8px;">Cambiar mi clave de acceso</h3><div class="field"><label>Nueva contraseña (mínimo 6 caracteres)</label><div style="display:flex;gap:8px;"><input type="password" id="inpNewPass" minlength="6" required placeholder="Escribe tu nueva clave" style="flex:1;"><button type="button" class="btn btn-outline" style="min-width:48px;padding:0;" onclick="togglePass('inpNewPass',this)" aria-label="Mostrar nueva contraseña">👁️</button></div></div><button type="submit" class="btn btn-primary">Actualizar contraseña</button></form>`;
         h += `<form id="frmCfg" class="card">`;
         h += buildPhotoPickerHTML("url_foto_portada", map.url_foto_portada||"", "Portada Villa San Rafael", "Foto grande de Portada (16:9)", "hero");
-        h += buildPhotoPickerHTML("url_foto_fisio", map.url_foto_fisio||"", "Fisioterapia Villa San Rafael", "Foto sección Fisioterapia (4:3)", "card"); html += buildVideoPickerHTML(map.url_video_lanzamiento||"");
+        h += buildPhotoPickerHTML("url_foto_fisio", map.url_foto_fisio||"", "Fisioterapia Villa San Rafael", "Foto sección Fisioterapia (4:3)", "card");
+        h += buildVideoPickerHTML(map.url_video_lanzamiento||"");
         (dbCache.CONFIG||[]).forEach(r => { const k = String(r.Clave||"").trim(); if (k!=="url_foto_portada" && k!=="url_foto_fisio" && k!=="url_video_lanzamiento") h += `<div class="field"><label>${esc(k)}</label><input name="${esc(k)}" value="${esc(r.Valor)}"></div>`; });
         h += `<button type="submit" class="btn btn-primary">Guardar textos y fotos</button></form>`;
         c.innerHTML = h;
@@ -371,4 +266,5 @@
   </script>
 </body>
 </html>
+
 
